@@ -4,13 +4,22 @@ namespace ChessFight.ProtectKing
 {
     // StateDrivenMover: local prototype key follows foot pressure; no clock-driven animation.
     [DefaultExecutionOrder(-110), RequireComponent(typeof(Rigidbody))]
+<<<<<<< HEAD
     public sealed class TypewriterKey : Obstacle, IMovingSurface, IJumpSpringSurface
+=======
+    public sealed class TypewriterKey : RoyalLibraryObstacle, IMovingSurface, IJumpSpringSurface
+>>>>>>> upstream/main
     {
         [SerializeField, Min(0)] float pressDepth = .14f;
         [SerializeField, Min(.01f)] float pressSpeed = .8f;
         [SerializeField, Min(.01f)] float returnSpeed = 1.5f;
+<<<<<<< HEAD
         [SerializeField, Min(0)] float jumpBonus = 2f;
         Rigidbody body; Vector3 rest; float depth, velocity, releaseUntil; bool pressed, soundPressed;
+=======
+        [SerializeField, Min(0)] float jumpBonus = 1.2f;
+        Rigidbody body; Vector3 rest; float depth, velocity, releaseUntil; bool pressed;
+>>>>>>> upstream/main
         public Quaternion DeltaRotation => Quaternion.identity;
         public Vector3 PointVelocity(Vector3 point) => transform.up * velocity;
         void Awake()
@@ -18,7 +27,10 @@ namespace ChessFight.ProtectKing
             body = GetComponent<Rigidbody>(); rest = transform.localPosition;
             body.isKinematic = true; body.useGravity = false; body.interpolation = RigidbodyInterpolation.Interpolate;
         }
+<<<<<<< HEAD
         public event System.Action Pressed;
+=======
+>>>>>>> upstream/main
         public void SetPressed(bool value) { pressed = value; }
         public float TakeJumpBonus(Vector3 point)
         {
@@ -29,9 +41,12 @@ namespace ChessFight.ProtectKing
         void FixedUpdate()
         {
             float target = pressed && Time.time >= releaseUntil ? Mathf.Clamp(pressDepth, 0, .3f) : 0;
+<<<<<<< HEAD
             bool down = target > 0;
             if (down && !soundPressed) Pressed?.Invoke();
             soundPressed = down;
+=======
+>>>>>>> upstream/main
             float next = Mathf.MoveTowards(depth, target, (target > depth ? pressSpeed : returnSpeed) * Time.fixedDeltaTime);
             velocity = (depth - next) / Time.fixedDeltaTime; depth = next;
             Vector3 local = rest - Vector3.up * depth;
@@ -39,7 +54,11 @@ namespace ChessFight.ProtectKing
         }
         public void ResetKey()
         {
+<<<<<<< HEAD
             pressed = soundPressed = false; depth = velocity = releaseUntil = 0;
+=======
+            pressed = false; depth = velocity = releaseUntil = 0;
+>>>>>>> upstream/main
             if (body != null) body.position = transform.parent != null ? transform.parent.TransformPoint(rest) : rest;
         }
         void OnDisable() { if (body != null) ResetKey(); }

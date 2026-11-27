@@ -20,7 +20,13 @@ namespace ChessFight.RagdollLab
     /// R120: the bishop's F sounds are in the family of its edge sound (승규 님: "비숍도 잘 어울리는 소리로") — no more heavy
     /// hum and metal latch: a swirling energy gathering on the cast, a rushing wind streak as the hands shoot out, a gust
     /// bursting up from the floor ending in a soft deep thump as they grab the ankles; and the ally set down on the edge
+<<<<<<< HEAD
     /// (<see cref="SfFxKind.BishopSet"/>) settles with a soft airy thump.
+=======
+    /// (<see cref="SfFxKind.BishopSet"/>) settles with a soft airy thump. 2026-11-26: that edge skill (the rescue hand) was
+    /// replaced by the diagonal slide; its BishopReach, BishopCatch and BishopSet clips are gone, and so is QueenMiss (never
+    /// raised).
+>>>>>>> upstream/main
     ///
     /// One clip per moment in Resources/SwordFightSkillSfx, named after the <see cref="SfFxKind"/>; the cast is per piece
     /// ("Cast" + piece, the knight has none: its leap is its cast). Prepared once when loaded with the shared normalization:
@@ -60,10 +66,16 @@ namespace ChessFight.RagdollLab
             { "RookSlam", 0.9f }, { "RookHit", 0.8f }, { "RookBlocked", 0.7f },
             // 10-28 (사용자 "비숍 f 기존에 있던 사운드는 지우고 아예 새롭게"): the old F's BishopFire and BishopPin clips are
             // gone and CastBishop is a new take - the X cut's moments below are one family of airy steel swishes.
+<<<<<<< HEAD
             { "BishopSet", 0.7f },
             { "KnightLeap", 1f }, { "KnightLand", 0.85f }, { "KnightHit", 0.8f },
             { "Interrupted", 0.55f },
             { "KingStab", 0.9f }, { "QueenMark", 0.9f }, { "RookCollapse", 0.95f }, { "BishopReach", 0.85f }, { "KnightFlip", 1f },
+=======
+            { "KnightLeap", 1f }, { "KnightLand", 0.85f }, { "KnightHit", 0.8f },
+            { "Interrupted", 0.55f },
+            { "KingStab", 0.9f }, { "QueenMark", 0.9f }, { "RookCollapse", 0.95f }, { "KnightFlip", 1f },
+>>>>>>> upstream/main
             // 10-25 (승규 님: "칼집에서 뽑는 소리, 베인 뒤 한 박자 늦게 반응"): the queen's draw as she goes through, and the cut a beat later.
             { "QueenBlink", 0.9f }, { "QueenCut", 0.9f },
             // 10-26 later (승규 님): KnightFlip, QueenThrust, KingVault (stronger, cinematic), BishopReach and BishopSet are
@@ -71,7 +83,11 @@ namespace ChessFight.RagdollLab
             // 10-26, the realistic effects' own sounds (ElevenLabs): the knight's kick landing,
             // the queen's sparks on the thrust and on the hit, the king's vault off the sword and its landing, the bishop's catch.
             { "KnightKickHit", 0.85f }, { "QueenThrustSparks", 0.55f }, { "QueenHitSparks", 0.6f },
+<<<<<<< HEAD
             { "KingVault", 0.75f }, { "KingLand", 0.85f }, { "BishopCatch", 0.75f }, { "RookTremble", 0.85f },
+=======
+            { "KingVault", 0.75f }, { "KingLand", 0.85f }, { "RookTremble", 0.85f },
+>>>>>>> upstream/main
             // 10-28 (the king's edge effects E2, E5, E6): the crown drawn on his landing spot, the enemies his landing hits
             // (under KingLand), the fall when his sword is cut out.
             { "KingMark", 0.55f }, { "KingLandHit", 0.6f }, { "KingDrop", 0.6f },
@@ -79,14 +95,25 @@ namespace ChessFight.RagdollLab
             // forming, the throw, the cross, a piece it took), the king's counter cut, the knight's crouch and kick on the
             // edge, the queen's edge cut missing.
             { "BishopDraw", 0.6f }, { "BishopLeap", 0.75f }, { "BishopCross", 0.85f }, { "BishopHit", 0.8f },
+<<<<<<< HEAD
             { "KingCounterSpin", 0.8f }, { "KnightCrouch", 0.6f }, { "KnightKick", 0.75f }, { "QueenMiss", 0.5f },
+=======
+            { "KingCounterSpin", 0.8f }, { "KnightCrouch", 0.6f }, { "KnightKick", 0.75f },
+>>>>>>> upstream/main
             // 10-29: each piece's sword whoosh on a click cut (SwordFightPawn.SwingSound), under the skills' moments.
             // The rook's heavy blade (rook_c in code) a little under its old level (승규 님: "룩 휘두르는 소리 아주 살짝만 낮추고"), then it and the queen's a little
             // lower again ("퀸이랑 룩 칼 휘두르는 소리 조금만 낮춰").
             // The rook's louder (승규 님: "룩 사운드를 키워주고"): its low rumble reads quiet at the same level. So does the bishop's
             // thin flick (the A made in code: "B로해서 소리 키워줘", then "A로 해줘").
             // 10-29 later ("비숍 칼 휘두르는 사운드 다시"): the bishop's is a fuller blade now (pawn_swing.py bishop_d), so
+<<<<<<< HEAD
             // less of a lift than the thin flick had.
+=======
+            // less of a lift than the thin flick had. (The shipped SwingBishop.mp3 was the ElevenLabs take "SwingBishop G" of
+            // the R236 flow, not pawn_swing.py output; 2026-11-26 R845 it is a new take made on the paid plan.)
+            // 2026-11-26 R845: every ElevenLabs clip in this folder except SwordHit/SwingPawn/SwingRook (made in code) is a
+            // new take made on the paid plan, same names (Tools/Sfx/Regen2026, Docs/Skills/SOUND.md 'R845').
+>>>>>>> upstream/main
             { "SwingKing", 0.5f }, { "SwingQueen", 0.42f }, { "SwingRook", 0.7f }, { "SwingBishop", 0.75f },
             { "SwingKnight", 0.5f }, { "SwingPawn", 0.5f },
             // 10-29 (승규 님: "상대맞출 때 sfx … 모든 기물 동일하게"): one sword hit for every piece (SwordFightPawn.FlashHit).
@@ -95,6 +122,13 @@ namespace ChessFight.RagdollLab
             // take B (a whoosh into a dull wooden thunk). 10-30 (승규 님: "0.9까지 키워"), then
             // "좀 더 굵직하게": SwordHit.wav is B with more low body (Tools/Sfx/SwordFightSwing/sword_hit_thick.py).
             { "SwordHit", 0.9f },
+<<<<<<< HEAD
+=======
+            // R808 (승규 님 11-23: "피격에 따른 사용자에 피드백이 있어야함"): under this screen's own hits (cut or cut by), the same
+            // clip a fourth lower for more body (SwordFightPawn.PlayCut); a cut stopped on a protected piece's shell rings
+            // as the king's guard does, a little higher (SfFxKind.SwordBlocked).
+            { "SwordHitBody", 0.55f }, { "SwordBlocked", 0.7f },
+>>>>>>> upstream/main
             // R236 10-29 (승규 님: "알맞는 sfx 넣어줘 일레븐렙스에서"): the bishop's diagonal slide in his edge family (wind
             // energy, R116 E): the aim opening and called off (his own screen, from SwordFightSkillFx.BishopSlide), the
             // glide, an enemy shoved off his way, the stop.
@@ -107,6 +141,10 @@ namespace ChessFight.RagdollLab
         static readonly Dictionary<string, string> Alias = new Dictionary<string, string>
         {
             { "KingLandHit", "KingCounterHit" }, { "KingDrop", "KingWhiff" },
+<<<<<<< HEAD
+=======
+            { "SwordHitBody", "SwordHit" }, { "SwordBlocked", "KingParry" },   // R808
+>>>>>>> upstream/main
             // (10-29: the queen's edge cut finding no one has its own QueenMiss now, not her thrust's stop - 승규 님 "퀸 E
             // 스킬 sfx 하나하나 다시".)
         };
@@ -122,7 +160,11 @@ namespace ChessFight.RagdollLab
 
         /// <summary>The edge skills' sounds (R116): each belongs to its skill while it runs and stops if that is called off.
         /// The rook's plays when its chunk falls (the floor's news, not a skill moment).</summary>
+<<<<<<< HEAD
         static readonly HashSet<string> Edge = new HashSet<string> { "KingStab", "KingMark", "QueenMark", "RookCollapse", "BishopReach", "KnightCrouch", "KnightFlip", "KnightKick", "BishopSlide" };
+=======
+        static readonly HashSet<string> Edge = new HashSet<string> { "KingStab", "KingMark", "QueenMark", "RookCollapse", "KnightCrouch", "KnightFlip", "KnightKick", "BishopSlide" };
+>>>>>>> upstream/main
 
         /// <summary>Seconds (game time, the skill's own clock) after its moment a sound starts. 10-26: none now - the knight's
         /// somersault sound is its spin from the start (승규 님: "기존 소리 말고 다른 소리"), and its kick has its own
@@ -189,6 +231,17 @@ namespace ChessFight.RagdollLab
         void OnFx(SfFxEvent e)
         {
             if (e.kind == SfFxKind.EdgeCancel || e.kind == SfFxKind.BishopDrop) { CutEdge(e.by); return; }
+<<<<<<< HEAD
+=======
+            // R808: a click cut stopped on a protected piece's shell - the swords' sound, at this screen's own level when it
+            // is this player's cut or shell, quieter further off for the others'.
+            if (e.kind == SfFxKind.SwordBlocked)
+            {
+                bool mine = Viewer(e.by != null ? e.by.Pawn : null) || Viewer(e.target);
+                Play("SwordBlocked", e.at, e.by, UnityEngine.Random.Range(1.06f, 1.16f), Heard(e.at, mine));
+                return;
+            }
+>>>>>>> upstream/main
             // 10-28: the king's sword cut out - the crown's swell stops, then his fall plays.
             if (e.kind == SfFxKind.KingDrop) CutEdge(e.by);
             string name = ClipName(e);
@@ -247,6 +300,7 @@ namespace ChessFight.RagdollLab
 
         /// <summary>A moment that is no <see cref="SfFxKind"/> (the effects see it themselves, like the bishop's second
         /// sword forming): its sound, if a bed's sounds are up.</summary>
+<<<<<<< HEAD
         public static void Moment(string name, Vector3 at, SwordFightSkills by, float pitch = 1f)
         {
             if (Current != null) Current.Play(name, at, by, pitch);
@@ -262,6 +316,67 @@ namespace ChessFight.RagdollLab
             float gain = Mathf.Clamp01(volume * (Level.TryGetValue(name, out float l) ? l : 1f) * ChessFight.Game.GameSettings.Effects);
             float pan = Pan(at);
             int voice = next;
+=======
+        public static void Moment(string name, Vector3 at, SwordFightSkills by, float pitch = 1f, float share = 1f)
+        {
+            if (Current != null) Current.Play(name, at, by, pitch, share);
+        }
+
+        /// <summary>R808: whether <paramref name="pawn"/> is this screen's own player (the match camera's): its cuts and the
+        /// cuts on it are heard at their own level (Heard). True with no player to tell (the film, a test bed without one),
+        /// so everything is heard as it was.</summary>
+        public static bool Viewer(RagdollPawn pawn)
+        {
+            var fx = Current != null ? Current.fx : null;
+            return fx == null || fx.HearsAsOwn(pawn);
+        }
+
+        /// <summary>R813: this screen's own player's piece, null with none (SwordFightFeelLog's counts).</summary>
+        public static RagdollPawn ViewerPawn => Current != null && Current.fx != null ? Current.fx.ViewerPawn : null;
+
+        /// <summary>R808 (승규 님 11-23, the online play: "피격을 해도 허공을 가로지르는 것 같음, 피격에 따른 사용자에 피드백이
+        /// 있어야함"): how much of a sword sound's level this screen hears. The sounds are flat (2D) and were as loud on every
+        /// screen for every piece, so with 9 players one's own cuts and hits were lost among everyone else's. This
+        /// screen's own (<paramref name="mine"/>) stay at their level; the others' are at OthersNear of it up to
+        /// OthersNearTo metres from this player's piece, falling to OthersFar by OthersFarFrom.</summary>
+        public static float Heard(Vector3 at, bool mine)
+        {
+            if (mine || Current == null || Current.fx == null) return 1f;
+            var me = Current.fx.ViewerPawn;
+            var cam = Current.fx.ViewCamera;
+            Vector3 ear = me != null ? me.Hips.position : cam != null ? cam.transform.position : at;
+            float d = Vector3.Distance(ear, at);
+            return Mathf.Lerp(OthersNear, OthersFar, Mathf.InverseLerp(OthersNearTo, OthersFarFrom, d));
+        }
+
+        public const float OthersNear = 0.7f, OthersFar = 0.3f, OthersNearTo = 3f, OthersFarFrom = 12f;
+
+        // R808: the voice each name started this frame and at what share, so a louder one the same frame (this screen's own
+        // hit after someone else's) takes the voice over instead of being dropped.
+        readonly Dictionary<string, (int voice, float gain)> frameVoice = new Dictionary<string, (int, float)>();
+
+        void Play(string name, Vector3 at, SwordFightSkills by, float pitch = 1f, float share = 1f)
+        {
+            if (!sound || name == null) return;
+            if (!sounds.TryGetValue(Alias.TryGetValue(name, out string other) ? other : name, out var s)) return;
+            float gain = Mathf.Clamp01(volume * (Level.TryGetValue(name, out float l) ? l : 1f) * ChessFight.Game.GameSettings.Effects * Mathf.Max(0f, share));
+            float pan = Pan(at);
+            if (lastFrame.TryGetValue(name, out int f) && f == Time.frameCount)
+            {
+                // The same moment twice in one frame sounds once - at the louder of the two.
+                if (frameVoice.TryGetValue(name, out var was) && gain > was.gain && voices[was.voice].clip == s.clip)
+                {
+                    voices[was.voice].volume = gain;
+                    voices[was.voice].panStereo = pan;
+                    frameVoice[name] = (was.voice, gain);
+                }
+                return;
+            }
+            lastFrame[name] = Time.frameCount;
+            Count[name] = Count.TryGetValue(name, out int n) ? n + 1 : 1;
+            int voice = next;
+            frameVoice[name] = (voice, gain);
+>>>>>>> upstream/main
             var a = voices[voice];
             next = (next + 1) % voices.Length;
             fading[voice] = 0f;

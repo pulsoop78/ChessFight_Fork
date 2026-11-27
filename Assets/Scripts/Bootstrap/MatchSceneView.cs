@@ -30,7 +30,11 @@ namespace ChessFight.Game
         {
             runtime = NetworkRuntime.Instance;
             if (runtime == null) { enabled = false; return; }
+<<<<<<< HEAD
             GameMenu.Use(gameObject, () => runtime.Session.Cancel(), true);
+=======
+            NetworkRuntime.UseMatchMenu(gameObject);
+>>>>>>> upstream/main
 
             var config = GetComponent<GameSceneConfig>();
             if (config == null) config = gameObject.AddComponent<GameSceneConfig>();

@@ -4,6 +4,7 @@ using ChessFight.Gameplay;
 using UnityEngine;
 namespace ChessFight.ProtectKing
 {
+<<<<<<< HEAD
     // StateDrivenMover: an offline book cover; the course owns crush presentation and recovery.
     public sealed class ClosingBook : Obstacle
     {
@@ -11,6 +12,13 @@ namespace ChessFight.ProtectKing
         [SerializeField] BoxCollider closedDeck;
         [SerializeField, Min(0)] float openingUpSpeed = 8;
         [SerializeField, Min(0)] float openingForwardSpeed = 3;
+=======
+    // StateDrivenMover: an offline book cover; the course owns crush presentation and recovery. In a round section
+    // (UseSharedClock, R689) the cover is a pure function of the shared clock instead and the section owns the crush.
+    public sealed class ClosingBook : RoyalLibraryObstacle
+    {
+        [SerializeField] Transform cover;
+>>>>>>> upstream/main
         [SerializeField] Transform recoveryPoint;
         [SerializeField] BoxCollider crushVolume;
         [SerializeField] Renderer warningStrip;
@@ -21,16 +29,36 @@ namespace ChessFight.ProtectKing
         [SerializeField, Min(.1f)] float reopenSeconds = 1.3f;
         [SerializeField, Min(.5f)] float respawnSeconds = 2;
         [SerializeField] float phaseSeconds;
+<<<<<<< HEAD
         public event Action Opened, Closed;
+=======
+>>>>>>> upstream/main
         public event Action<GameObject, Transform, float> Crushed;
         public bool Simulating { get; set; }
         readonly Collider[] overlaps = new Collider[128];
         readonly HashSet<ImportedObstacleActor> seen = new HashSet<ImportedObstacleActor>();
         MaterialPropertyBlock tint;
         float clock;
+<<<<<<< HEAD
         public void ResetCycle() { clock = phaseSeconds; float fold = Apply(); if(closedDeck!=null) closedDeck.enabled=fold>=.999f; }
         void Awake() { tint = new MaterialPropertyBlock(); ResetCycle(); }
         // Only the closing strike can crush; a closed book is not a persistent kill volume.
+=======
+        // seoungtest R689 (the course as a Pawn Rush round section, 승규 "모든 것을 온라인 기준으로 맞춰"): in a round every PC
+        // folds the cover from the shared obstacle clock, counted from the round's start (NaN: the offline course's own
+        // pausable clock, as before), and only the authority (offline, or the match's host) crushes.
+        double sharedOrigin = double.NaN;
+        public bool SharedClock => !double.IsNaN(sharedOrigin);
+        public Transform RecoveryPoint => recoveryPoint;
+        public BoxCollider CrushVolume => crushVolume;
+        public float RespawnSeconds => Mathf.Max(.5f, respawnSeconds);
+        public void UseSharedClock(double origin) { sharedOrigin = origin; if (SharedClock) { SharedTick(); Apply(); } }
+        void SharedTick() => clock = (float)(ObstacleClock.Now - sharedOrigin) + phaseSeconds;
+        public void ResetCycle() { clock = phaseSeconds; if (SharedClock) SharedTick(); Apply(); }
+        void Awake() { tint = new MaterialPropertyBlock(); ResetCycle(); }
+        void Update() { if (SharedClock) { SharedTick(); Apply(); } }
+        // Opening remains hazardous until the cover has lifted clear of a standing pawn.
+>>>>>>> upstream/main
         public static float Fold(float t, float open, float warning, float closing, float shut, float opening)
         {
             float cycle = open + warning + closing + shut + opening;
@@ -56,6 +84,7 @@ namespace ChessFight.ProtectKing
             }
             return fold;
         }
+<<<<<<< HEAD
         void ThrowRiders()
         {
             seen.Clear();
@@ -84,6 +113,18 @@ namespace ChessFight.ProtectKing
             // A stationary full book volume closes the gap below the visible cover.
             if(closedDeck!=null) closedDeck.enabled=current>=.999f;
             if (previous >= .9f || current < .9f || current <= previous || crushVolume == null || recoveryPoint == null) return;
+=======
+        void FixedUpdate()
+        {
+            if (SharedClock) SharedTick();
+            else
+            {
+                if (ObstacleClock.Shared || !Simulating) return;
+                clock += Time.fixedDeltaTime;
+            }
+            if (Apply() < .9f || crushVolume == null || recoveryPoint == null) return;
+            if (SharedClock && !ObstacleClock.Authority) return;
+>>>>>>> upstream/main
             seen.Clear();
             var s = crushVolume.transform.lossyScale;
             int count = Physics.OverlapBoxNonAlloc(crushVolume.transform.TransformPoint(crushVolume.center),
@@ -92,8 +133,12 @@ namespace ChessFight.ProtectKing
             for (int i=0;i<count;i++)
             {
                 var actor=ImportedObstacleActor.Find(overlaps[i]);
+<<<<<<< HEAD
                 if(actor==null || !actor.CanReceiveObstacle || !seen.Add(actor) ||
                     !actor.TryGetGroundCollider(out var support) || !support.transform.IsChildOf(transform)) continue;
+=======
+                if(actor==null || !actor.CanReceiveObstacle || !seen.Add(actor)) continue;
+>>>>>>> upstream/main
                 Vector3 p=crushVolume.transform.InverseTransformPoint(actor.Position)-crushVolume.center;
                 Vector3 h=crushVolume.size*.5f;
                 if(Mathf.Abs(p.x)>h.x || Mathf.Abs(p.y)>h.y || Mathf.Abs(p.z)>h.z) continue;

@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Art/PawnRushMap.meta
 guid: dbde0f68edea6bd4ea77e55594c492d4
+========
+guid: 97b0106ef04b0b5351b7042514e99893
+>>>>>>>> upstream/main:Assets/Art/BanquetHall.meta
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}
