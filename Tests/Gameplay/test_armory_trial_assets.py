@@ -93,6 +93,44 @@ class ArmoryTrialAssets(unittest.TestCase):
         self.assertTrue(all(a[2]<=b[2] for a,b in zip(route,route[1:])))
         self.assertEqual(float(f['laneWidth']),12)
         self.assertEqual(transform(self.data,number(f['exit'])),(80,5,181))
+    def test_transfer_bridge_join_and_independent_detour(self):
+        _, bridge, raw = self.scripts('ArmoryTransferBridge')[0]
+        self.assertEqual(float(bridge['slideSeconds']) + float(bridge['liftSeconds']), 6)
+        for gate in self.refs(raw, 'barriers'):
+            self.assertTrue(any(b.startswith('--- !u!65 ') and
+                                number(fields(b)['m_GameObject']) == gate for b in self.data.values()))
+        self.assertEqual(len(self.refs(raw, 'barriers')), 2)
+        deck = number(bridge['deck'])
+        aligned = number(bridge['alignedPose'])
+        self.assertEqual(transform(self.data, aligned), (80, 6, 136))
+        self.assertLess(transform(self.data, deck)[1], 4)
+        walkable = number(bridge['walkableColliders'])
+        decks = [fields(b) for b in self.data.values() if b.startswith('--- !u!65 ') and
+                 number(fields(b)['m_GameObject']) == walkable]
+        surface = next(b for b in decks if vector(b['m_Size'])[0] > 16 and vector(b['m_Size'])[2] == 6)
+        center, size = vector(surface['m_Center']), vector(surface['m_Size'])
+        self.assertEqual(center[1] + size[1] / 2, 0)
+        self.assertLessEqual(80 + center[0] - size[0] / 2, 72)
+        self.assertGreaterEqual(80 + center[0] + size[0] / 2, 88)
+        floors = []
+        for name in ('Transfer west landing', 'Transfer east landing', 'Service walk west leg',
+                     'Service walk west corner', 'Service walk cross span', 'Service walk east corner',
+                     'Service walk east leg'):
+            go = self.go_by_name[name]
+            tid = self.transforms[go]
+            self.assertEqual(transform(self.data, tid, (0,.5,0))[1], 6)
+            self.assertTrue(any(b.startswith('--- !u!65 ') and
+                                number(fields(b)['m_GameObject']) == go for b in self.data.values()))
+            x, _, z = transform(self.data, tid)
+            w, _, length = vector(fields(self.data[str(tid)])['m_LocalScale'])
+            floors.append((x-w/2, x+w/2, z-length/2, z+length/2))
+        def has_floor(x, z):
+            return any(x0 <= x <= x1 and z0 <= z <= z1 for x0,x1,z0,z1 in floors)
+        self.assertFalse(has_floor(80, 136))
+        for col in (69, 91):
+            self.assertTrue(all(has_floor(col, z/2) for z in range(248, 273)))
+        self.assertTrue(all(has_floor(x/2, 124) for x in range(138, 183)))
+
     def test_only_three_neutral_structural_materials(self):
         used=set(re.findall(r'm_Materials:\n  - \{fileID: 2100000, guid: (\w+)',self.text))
         expected=set()
@@ -101,7 +139,11 @@ class ArmoryTrialAssets(unittest.TestCase):
             expected.add(re.search(r'guid: (\w+)',Path(str(p)+'.meta').read_text())[1])
             rgb=map(float,re.search(r'_Color: \{r: ([^,]+), g: ([^,]+), b: ([^,]+)',p.read_text()).groups())
             self.assertEqual(len(set(rgb)),1)
+            self.assertIn('m_TexEnvs: []',p.read_text())
         self.assertEqual(used,expected)
+        for block in self.data.values():
+            if block.startswith('--- !u!23 '):
+                self.assertEqual(len(re.findall(r'  - \{fileID: 2100000, guid:', block)),1)
     def test_top_faces_cover_full_width_through_both_ramps(self):
         # Every point across a 11.8m core of the 12m route has an upper collision face near the intended plane.
         surfaces=[]

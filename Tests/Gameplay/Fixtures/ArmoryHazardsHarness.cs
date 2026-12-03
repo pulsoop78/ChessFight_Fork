@@ -8,7 +8,7 @@ using UnityEngine;
 namespace UnityEngine
 {
  public class SerializeField:Attribute {} public class MinAttribute:Attribute {public MinAttribute(float n){}} public class RangeAttribute:Attribute {public RangeAttribute(float a,float b){}}
- public class GameObject {public bool activeInHierarchy=true;}
+ public class GameObject {public bool activeInHierarchy=true;public void SetActive(bool active){activeInHierarchy=active;}}
  public class MonoBehaviour {public bool enabled=true; public Transform transform=new Transform();public T GetComponentInParent<T>()where T:class=>null;}
  public class Transform {public Vector3 position,localPosition,lossyScale=Vector3.one;public Quaternion rotation,localRotation;public Vector3 TransformPoint(Vector3 p)=>position+p;public Vector3 InverseTransformPoint(Vector3 p)=>p-position;public Vector3 TransformDirection(Vector3 p)=>p;}
  public struct Vector3
@@ -18,6 +18,7 @@ namespace UnityEngine
   public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
   public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
   public static Vector3 operator*(Vector3 a,float f)=>new Vector3(a.x*f,a.y*f,a.z*f);
+  public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>a+(b-a)*Mathf.Clamp01(t);
   public static Vector3 Scale(Vector3 a,Vector3 b)=>new Vector3(a.x*b.x,a.y*b.y,a.z*b.z);
   public float sqrMagnitude=>x*x+y*y+z*z;public Vector3 normalized {get {float n=(float)Math.Sqrt(sqrMagnitude);return n>0?this*(1/n):new Vector3();}}
   public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
@@ -40,7 +41,7 @@ namespace ChessFight.Game {public static class LitMaterials {public static void 
 namespace ChessFight.Gameplay {public class Obstacle:MonoBehaviour{} public static class ObstacleClock {public static bool Shared;}}
 namespace ChessFight.ProtectKing
 {
- public class ArmoryCourseContext {public bool Running=true;public double Now;public int Seed=7;}
+ public class ArmoryCourseContext {public bool Running=true;public double Now;public int Seed=7,RunVersion;}
  public class ImportedObstacleActor {public bool CanReceiveObstacle=true;public Vector3 Position,LastHit;public float LastStun;public int Hits;public static ImportedObstacleActor Find(Collider c)=>c.actor;public void AddObstacleHit(Vector3 v,float stun){Hits++;LastHit=v;LastStun=stun;}}
 }
 class Harness
@@ -51,8 +52,45 @@ class Harness
  static string Fingerprint(ArmorySpearPattern p){string s="";for(int i=0;i<24;i++)s+=p.Raised(i)?"1":"0";return s;}
  static Vector3 CellPoint(int i,float y=0)=>new Vector3((i%4+.5f)*3-6,y,(i/4+.5f)*4);
  static int RaisedCell(ArmorySpearPattern p){for(int i=0;i<24;i++)if(p.Raised(i))return i;throw new Exception("No raised cell");}
+ static void TestTransferBridge()
+ {
+  var context=new ArmoryCourseContext();
+  var bridge=new ArmoryTransferBridge();
+  var deck=new Transform{localPosition=new Vector3(16.3f,-2.6f,0)};
+  var aligned=new Transform();
+  var walkable=new GameObject();
+  var barrier=new GameObject();
+  var arrival=new BoxCollider{size=new Vector3(20,3.3f,12),center=new Vector3(0,1.55f,0)};
+  Set(bridge,"context",context);Set(bridge,"deck",deck);Set(bridge,"alignedPose",aligned);
+  Set(bridge,"walkableColliders",walkable);Set(bridge,"barriers",new[]{barrier});Set(bridge,"arrival",arrival);
+  Call(bridge,"Awake");
+  Check(!walkable.activeInHierarchy&&barrier.activeInHierarchy,"Stored bridge blocks the shortcut only");
+  var pawn=new ImportedObstacleActor{Position=new Vector3(11,0,0)};
+  Physics.found=new[]{new Collider{actor=pawn}};
+  Call(bridge,"FixedUpdate");
+  Check(!bridge.IsDeploying,"A limb entering the trigger does not start the bridge if the pawn is outside");
+  pawn.Position=Vector3.zero;
+  Call(bridge,"FixedUpdate");
+  context.Now=2.5;Call(bridge,"FixedUpdate");
+  Check(bridge.IsDeploying&&deck.localPosition.x>0&&deck.localPosition.x<16.3f&&deck.localPosition.y==-2.6f,"Translation stays below the landing height");
+  context.Running=false;
+  var paused=deck.localPosition;
+  Call(bridge,"FixedUpdate");
+  Check((deck.localPosition-paused).sqrMagnitude==0,"Paused bridge stays in place");
+  context.Running=true;
+  context.Now=5.5;Call(bridge,"FixedUpdate");
+  Check(!walkable.activeInHierarchy&&barrier.activeInHierarchy&&deck.localPosition.x==0&&deck.localPosition.y<0,"Lift finishes before walking is enabled");
+  context.Now=6;Call(bridge,"FixedUpdate");
+  Check(bridge.IsOpen&&walkable.activeInHierarchy&&!barrier.activeInHierarchy&&deck.localPosition.sqrMagnitude==0,"Aligned deck opens both approaches");
+  context.Now=45;Physics.found=new Collider[0];Call(bridge,"FixedUpdate");
+  Check(bridge.IsOpen,"Bridge stays open through the round");
+  context.RunVersion++;context.Now=0;Call(bridge,"FixedUpdate");
+  Check(!bridge.IsDeploying&&!bridge.IsOpen&&!walkable.activeInHierarchy&&barrier.activeInHierarchy&&deck.localPosition.x==16.3f,"New run restores the stowed bridge even with the same seed");
+  Console.WriteLine("PASS: arrival volume, slide/lift, pause, persistent opening and reset");
+ }
  static void Main()
  {
+  TestTransferBridge();
   var triples=new int[6];var masks=new int[6,16];int farJumps=0,straightLanes=0;
   for(int seed=0;seed<500;seed++)
   {

@@ -21,6 +21,7 @@ SCENE='Assets/Scenes/LowerPalaceArmoryTrial.unity'
 PLAN=json.loads((ROOT/'Docs/PawnRush/Armory/LOWER_PALACE_ARMORY_LAYOUT.json').read_text())
 SCRIPT_PATHS={
  'ArmoryCourseContext':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryCourseContext.cs',
+ 'ArmoryTransferBridge':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryTransferBridge.cs',
  'ArmoryCourseTrial':'Assets/Scripts/RagdollLab/ArmoryCourseTrial.cs',
  'ArmorySpearFloor':'Assets/Scripts/Gameplay/ImportedObstacles/ArmorySpearFloor.cs',
  'ArmoryDullahan':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryDullahan.cs',
@@ -74,7 +75,13 @@ class Builder:
         self.deck('Upper ramp approach',90,96,90,102,3)
         self.ramp('Fixed ramp 3m to 6m',72,90,96,6,3)
         self.deck('Upper ramp exit',64,72,90,102,6)
-        self.deck('Final shelf connector',64,96,130,142,6)
+        self.deck('Transfer west landing',64,72,130,142,6)
+        self.deck('Transfer east landing',88,96,130,142,6)
+        self.deck('Service walk west leg',66,72,127,130,6)
+        self.deck('Service walk west corner',66,72,121,127,6)
+        self.deck('Service walk cross span',72,88,121,127,6)
+        self.deck('Service walk east corner',88,94,121,127,6)
+        self.deck('Service walk east leg',88,94,127,130,6)
         self.deck('Final safe connector',86,96,154,166,6)
         for i,z in enumerate((176.25,176.75,177.25,177.75)):
             self.deck('Exit shallow step '+str(i+1),74,86,z-.25,z+.25,6-(i+1)*.25)
@@ -90,7 +97,7 @@ class Builder:
             self.box(point,'Checkpoint floor line',(0,.015,0),(12,.03,.25),'ArmoryTrialLightGray',False)
         # Isolated dead-end waiting pockets never join into a parallel bypass.
         for i,(x0,x1,z0,z1,h) in enumerate(((46,52,20,24,0),(46,52,48,52,0),(108,114,79,83,3),(108,114,93,97,3),
-            (47,52,112,117,6),(64,69,120,125,6),(92,96,138,142,6),(108,112,144,148,6))):
+            (47,52,112,117,6),(64,65.5,120,125,6),(92,96,138,142,6),(108,112,144,148,6))):
             self.deck('Isolated safe recess '+str(i+1),x0,x1,z0,z1,h)
         self.routes=[]
         for i,(x,z) in enumerate(PLAN['route_xz_m']):
@@ -98,20 +105,196 @@ class Builder:
             if z==178:h=5
             self.routes.append(self.group('Route waypoint '+str(i),self.markers,(x,h,z)))
         self.entry=self.checkpoints[0];self.exit=self.group('Course exit',self.markers,(80,5,181))
+    def stone_arch(self, parent, name, pos, radius, spring, depth, yaw=0):
+        arch = self.group(name, parent, pos, kit.yaw(yaw))
+        stone = 'ArmoryTrialLightGray'
+        for side in (-1, 1):
+            x = side * (radius + .8)
+            self.box(arch, f'Pier {side}', (x, spring / 2, 0), (1.6, spring, depth), stone, False)
+            self.box(arch, f'Pier base {side}', (x, .35, 0), (2, .7, depth + .5), stone, False)
+            self.box(arch, f'Impost {side}', (x, spring, 0), (2.15, .6, depth + .5), stone, False)
+        for i in range(13):
+            a = math.pi * i / 12
+            r = radius + .55
+            tangential = r * math.pi / 12 + .08
+            self.box(arch, f'Arch stone {i:02d}', (r * math.cos(a), spring + r * math.sin(a), 0),
+                     (tangential, 1.45, depth), stone, False,
+                     rot=(0, 0, math.sin((a-math.pi/2)/2), math.cos((a-math.pi/2)/2)))
+        self.box(arch, 'Keystone', (0, spring + radius + .8, .25), (1.3, 1.7, depth + .55), stone, False)
+        return arch
+
+    def banner(self, parent, name, x, z, y, yaw=0):
+        banner = self.group(name, parent, (x,y,z), kit.yaw(yaw))
+        self.box(banner, 'Hanging cloth', (0,-2,0), (2.8,4.4,.16), 'ArmoryTrialDarkGray', False)
+        self.box(banner, 'Suspension bar', (0,.2,0), (3.7,.19,.28), 'ArmoryTrialGray', False)
+        self.box(banner, 'Crown base', (0,-2.36,-.13), (1.38,.23,.12), 'ArmoryTrialLightGray', False)
+        for i,h in enumerate((.57,.93,.57)):
+            self.box(banner, f'Crown point {i}', ((i-1)*.49,-2.23+h/2,-.13), (.39,h,.12),
+                     'ArmoryTrialLightGray', False)
+
+    def rack(self, parent, name, pos, contents, yaw=0):
+        rack = self.group(name, parent, pos, kit.yaw(yaw))
+        wood = 'ArmoryTrialDarkGray'
+        self.box(rack, 'Plinth', (0,.32,0), (7.8,.64,2.35), wood, False)
+        for side in (-1,1):
+            self.box(rack, f'Upright {side}', (side*3.65,3,0), (.48,6,1.85), wood, False)
+        for level in (2.25,4.5):
+            self.box(rack, f'Crosspiece {level}', (0,level,.6), (7.6,.29,.37), wood, False)
+        for i in range(5):
+            x = (i-2)*1.35
+            if contents == 'shields':
+                self.box(rack, f'Round shield {i}', (x,2.1,-.4), (1.18,.25,1.18),
+                         'ArmoryTrialGray', False, shape='Cylinder', rot=(.70710678,0,0,.70710678))
+                self.box(rack, f'Shield boss {i}', (x,2.1,-.56), (.34,.23,.34),
+                         'ArmoryTrialLightGray', False, shape='Sphere')
+            else:
+                self.box(rack, f'Weapon staff {i}', (x,2.9,-.4), (.14,4.4,.14), 'ArmoryTrialGray', False)
+                self.box(rack, f'Spear head {i}', (x,5.2,-.4), (.46,.46,.17),
+                         'ArmoryTrialLightGray', False, rot=(0,0,.38268343,.92387953))
+
+    def crate(self, parent, name, pos, size):
+        crate = self.group(name, parent, pos)
+        w,h,d = size
+        self.box(crate, 'Chest body', (0,h/2,0), size, 'ArmoryTrialGray', False)
+        self.box(crate, 'Chest lid', (0,h+.13,0), (w+.16,.26,d+.16), 'ArmoryTrialDarkGray', False)
+        for side in (-1,1):
+            self.box(crate, f'Lid strap {side}', (side*w*.32,h+.29,0), (.16,.09,d+.24),
+                     'ArmoryTrialLightGray', False)
+        self.box(crate, 'Royal inspection plate', (0,h*.7,-d/2-.055), (.57,.39,.11),
+                 'ArmoryTrialLightGray', False)
+
     def architecture(self):
-        self.box(self.arch,'Distant storage floor',(80,-12,90),(160,1,180),'ArmoryTrialDarkGray',False)
-        for x in (0,160):self.box(self.arch,'Side room wall '+str(x),(x,6,90),(1,36,180),unclimb=True)
-        self.box(self.arch,'South wall',(80,6,0),(160,36,1),unclimb=True)
-        for x in (37,123):self.box(self.arch,'North doorway return '+str(x),(x,6,180),(74,36,1),unclimb=True)
-        self.box(self.arch,'North arch header',(80,18,180),(12,14,1),unclimb=True)
-        for side in (1,159):
-            for z in (20,46,74,104,134,160):
-                shelf=self.group('Simple weapon rack '+str(side)+' '+str(z),self.arch,(side,-8,z),kit.yaw(90 if side==1 else -90))
-                self.box(shelf,'Rack back',(0,8,0),(15,16,.8),'ArmoryTrialDarkGray',True,unclimb=True)
-                for y in (1,7,13):self.box(shelf,'Rack shelf',(0,y,-1),(15,.7,2.5),solid=True,unclimb=True)
-                for i in range(6):self.box(shelf,'Neutral weapon silhouette '+str(i),(-6+i*2.4,5,-1.7),(.25,6,.25),'ArmoryTrialLightGray',False)
-        for x,z,h in ((58,12,0),(58,60,0),(102,60,3),(102,96,3),(58,96,6),(58,136,6),(102,136,6),(102,160,6),(80,160,6)):
-            self.box(self.arch,'Shelf support '+str(x)+' '+str(z),(x,(h-12)/2,z),(3,h+12,3),'ArmoryTrialDarkGray',False)
+        self.box(self.arch, 'Distant storage floor', (80,-12,90), (160,1,180), 'ArmoryTrialDarkGray', False)
+        self.box(self.arch, 'South wall', (80,6,0), (160,36,1), unclimb=True)
+        for x in (37,123):
+            self.box(self.arch, f'North doorway return {x}', (x,6,180), (74,36,1), unclimb=True)
+        self.box(self.arch, 'North arch header', (80,18,180), (12,14,1), unclimb=True)
+
+        shell = self.group('Stone hall and window bays', self.arch)
+        for x, yaw in ((0,90),(160,-90)):
+            self.box(shell, f'Side wall lower {x}', (x,-5,90), (1.3,14,180), unclimb=True)
+            self.box(shell, f'Side wall upper {x}', (x,22,90), (1.3,4,180), unclimb=True)
+            for z in range(10,180,20):
+                self.box(shell, f'Stone pilaster {x} {z}', (x,7,z), (2.6,34,9), unclimb=True)
+                self.stone_arch(shell, f'Tall window {x} {z}', (x,2,z+10), 3.9, 10.8, 1.25, yaw)
+                self.box(shell, f'Window sill {x} {z}', (x,2,z+10), (2.1,.5,10.6),
+                         'ArmoryTrialLightGray', False)
+                self.box(shell, f'Window mullion {x} {z}', (x,8,z+10), (.45,11,.36),
+                         'ArmoryTrialLightGray', False)
+                self.box(shell, f'Window lintel infill {x} {z}', (x,18.5,z+10), (1.2,3,11),
+                         'ArmoryTrialLightGray', False)
+        for z in (16,45,74,103,132,162):
+            self.box(shell, f'High timber tie {z}', (80,22,z), (157,1.25,1.35),
+                     'ArmoryTrialDarkGray', False)
+
+        storage = self.group('Central lower armoury stores', self.arch)
+        for row,z in enumerate((32,47,70,85,108,132,147)):
+            for j,x in enumerate((73,82,88)):
+                self.rack(storage, f'Store rack {row} {j}', (x,-11.5,z),
+                          'shields' if (row+j)%2 else 'spears', 90)
+            self.crate(storage, f'Sealed inventory chest {row}', (78,-11.5,z+5), (2.8,1.6,2.2))
+            if row in (0,3,6):
+                self.crate(storage, f'Stacked inventory chest {row}', (78,-9.6,z+5), (2.4,1.35,2))
+        for x,z,h in ((58,12,0),(58,60,0),(102,60,3),(102,96,3),(58,96,6),
+                      (58,136,6),(102,136,6),(102,160,6),(80,160,6)):
+            self.box(storage, f'Balcony support {x} {z}', (x,(h-12)/2,z), (3,h+12,3),
+                     'ArmoryTrialDarkGray', False)
+
+        intake = self.group('01 Art - delivery and inventory', self.arch)
+        self.stone_arch(intake, 'Goods intake arch', (72,0,12), 6.3, 6, 1.9, 90)
+        for i,z in enumerate((25,39,51)):
+            self.crate(intake, f'Inspection chest {i}', (68,-1.1,z), (3.6,2.1,2.8))
+        for i,z in enumerate((28,42)):
+            self.rack(intake, f'Long weapon inspection stand {i}', (46,-1.25,z), 'spears', 90)
+
+        repair = self.group('02 Art - heavy armour workshop', self.arch)
+        for i,(x,z) in enumerate(((88,73),(114,84),(89,89))):
+            self.box(repair, f'Armour workbench {i}', (x,4.2,z), (4.2,2.4,2.3), 'ArmoryTrialDarkGray', False)
+            self.box(repair, f'Workbench metal top {i}', (x,5.48,z), (4.5,.2,2.6), 'ArmoryTrialLightGray', False)
+        for i,x in enumerate((90,114)):
+            self.box(repair, f'Overhead lifting track {i}', (x,16,82), (1,1,23), 'ArmoryTrialDarkGray', False)
+            self.box(repair, f'Hoist block {i}', (x,14.6,80), (2.4,1.2,1.7), 'ArmoryTrialGray', False)
+            self.box(repair, f'Hanging lift chain {i}', (x,12.4,80), (.25,3.2,.25), 'ArmoryTrialLightGray', False)
+
+        trial = self.group('03 Art - proof range and shield stock', self.arch)
+        for i,z in enumerate((112,118,124)):
+            self.box(trial, f'Butt stand {i}', (69,6.5,z), (.63,1.4,1.05), 'ArmoryTrialDarkGray', False)
+            self.box(trial, f'Proof target {i}', (68.6,8,z), (2.45,.31,2.45),
+                     'ArmoryTrialLightGray', False, shape='Cylinder', rot=(0,0,.70710678,.70710678))
+            self.box(trial, f'Target boss {i}', (68.39,8,z), (.67,.17,.67),
+                     'ArmoryTrialDarkGray', False, shape='Cylinder', rot=(0,0,.70710678,.70710678))
+        self.crate(trial, 'Shield stock chest', (67.8,5.2,105), (3.1,1.5,3.0))
+
+        gallery = self.group('04 Art - royal guard display', self.arch)
+        self.stone_arch(gallery, 'Guard issue arch', (102,6,153), 6.2, 6.3, 1.6)
+        self.stone_arch(gallery, 'Procession exit arch', (80,6,174), 6.1, 6.2, 2.25)
+        for x in (71,89):
+            self.banner(gallery, f'Royal banner {x}', x,174,15)
+        for x,z in ((113,156),(111,162),(67,163),(68,170)):
+            self.rack(gallery, f'Guard shield rack {x} {z}', (x,4,z), 'shields', 90)
+
+    def transfer_bridge(self):
+        group = self.group('03b Weapons transfer bridge', self.hazards, (80,6,136))
+        deck = self.group('Moving deck - replace visuals here', group, (16.3,-2.6,0))
+        aligned = self.group('Aligned deck pose', group)
+        walkable = self.group('Walkable colliders', deck)
+        self.d.box(walkable, (16.12,.8,6), (0,-.4,0))
+        wood, metal = 'ArmoryTrialDarkGray', 'ArmoryTrialLightGray'
+        self.box(deck, 'Oak deck body', (0,-.445,0), (16.12,.71,6), wood, False)
+        for i in range(10):
+            self.box(deck, f'Flat decking plank {i:02d}', (-7.19+i*1.598,-.045,0),
+                     (1.56,.09,5.45), 'ArmoryTrialGray', False)
+        for sign in (-1,1):
+            z = sign*2.9
+            self.box(deck, f'Deck edge band {sign}', (0,-.28,z), (16.1,.31,.25), metal, False)
+            self.box(deck, f'Deck rail {sign}', (0,1.0,z), (16.1,.22,.25), wood, False)
+            self.d.box(walkable, (16.1,1.15,.27), (0,.575,z))
+            for i in range(5):
+                self.box(deck, f'Deck post {sign} {i}', (-7.7+3.85*i,.49,z), (.26,.98,.31), metal, False)
+            self.box(group, f'Inset guide rail {sign}', (0,-2.92,z), (16.1,.2,.22), metal, False)
+        for edge in (-1,1):
+            self.box(group, f'Stone landing lip {edge}', (edge*8.2,-.13,0), (.66,.27,6.4), metal, False)
+        self.box(group, 'Counterweight housing', (8.5,1.9,5.9), (3,3.8,2.2), wood, False)
+        self.box(group, 'Counterweight upper drum', (8.5,3.8,5.9), (1.8,1.4,1.8),
+                 metal, False, shape='Cylinder')
+        self.box(group, 'Counterweight chain', (8.5,5.8,5.9), (.23,2.9,.23), metal, False)
+        for i,x in enumerate((-12,0,12)):
+            self.stone_arch(group, f'Stores gallery arcade {i}', (x,-11,10), 4.65, 8, 2.2)
+        for i,x in enumerate((-10,11)):
+            self.banner(group, f'Armoury inventory pennant {i}', x,8.8,7.1)
+
+        # Guard the pit along the L-shaped shoulders and both sides of the fixed detour.
+        rails = self.group('Fixed gallery railings', group)
+        def rail(name, x, z, width, length):
+            self.box(rails, name, (x,.83,z), (width,1.66,length), wood, True, unclimb=True)
+        rail('West north shoulder parapet', -12,5.82,8,.34)
+        rail('East north shoulder parapet', 12,5.82,8,.34)
+        for sign in (-1,1):
+            for end,centre in (('north',4.5),('south',-4.5)):
+                rail(f'Landing pit edge {sign} {end}',sign*8.13,centre,.27,3)
+            rail(f'Walk inside face {sign}',sign*8.14,-7.45,.28,2.9)
+            rail(f'Walk outer face {sign}',sign*13.85,-10.4,.28,9.2)
+        rail('West landing south return',-15,-5.86,2,.28)
+        rail('East landing south return',15,-5.86,2,.28)
+        rail('Service walk long inner edge',0,-9.10,16,.26)
+        rail('Service walk long outer edge',0,-14.85,27.7,.28)
+        # This partition keeps the shield recess from joining the detour early.
+        self.box(group, 'Range and service walk divider', (-14.2,2.05,-10.4),
+                 (.4,4.1,9.2), 'ArmoryTrialLightGray', True, unclimb=True)
+
+        barriers = []
+        for sign in (-1,1):
+            barrier = self.box(group, f'Deployment barrier {sign}', (sign*8.25,1.05,0),
+                               (.28,2.1,6.05), metal, True, unclimb=True)
+            barriers.append(barrier['go'])
+        arrival = self.d.box(group, (20,3.3,12), (-18,1.55,0), True)
+        self.box(group, 'Arrival threshold inlay', (-14,.019,0), (.35,.035,11.4),
+                 metal, False)
+        fields = kit.fields(context=kit.ref(self.context), arrival=kit.ref(arrival), deck=kit.ref(deck['tr']),
+                            alignedPose=kit.ref(aligned['tr']), walkableColliders=kit.ref(walkable['go']),
+                            slideSeconds=5, liftSeconds=1)
+        self.transfer = self.d.script(group, 'ArmoryTransferBridge', fields + refs('barriers', barriers))
+
     def spear_floor(self):
         group=self.group('01 Random spear floor',self.hazards,(58,0,24));zone=self.d.box(group,(12,3,24),(0,1.3,12),True)
         spears=[];tiles=[]
@@ -222,9 +405,9 @@ class Builder:
             self.box(group,'Sight blocking display '+str(x),(x,1.75,z),(2,3.5,2),'ArmoryTrialDarkGray',True,unclimb=True)
         self.d.script(group,'ArmoryWatcherGallery',kit.fields(context=kit.ref(self.context),zone=kit.ref(zone),lookSeconds=2,lookAwaySeconds=3.8,turnSeconds=.8,warningSeconds=1.2,range=18,viewAngle=80,hitSpeed=5,stun=1,hitCooldown=2)+refs('watchers',watchers)+refs('eyes',eyes)+refs('sightFans',fans))
     def save(self):
-        self.floors();self.architecture();self.spear_floor();self.dullahans();self.crossbows();self.watchers()
-        course=self.d.script(self.root,'CourseModule',kit.fields(courseId='"2-3-TRIAL"',displayName='"아랫궁 무구실 · 회색 플레이 검증"',entry=kit.ref(self.entry['tr']),exit=kit.ref(self.exit['tr']),minigameSlot='{fileID: 0}',targetSeconds=269,laneWidth=12)+refs('checkpoints',[x['tr'] for x in self.checkpoints])+refs('route',[x['tr'] for x in self.routes])+'  placementBounds:\n    m_Center: {x: 80, y: 0, z: 90}\n    m_Extent: {x: 81, y: 30, z: 93}\n')
-        self.d.script(self.root,'ArmoryCourseTrial',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',course=kit.ref(course),context=kit.ref(self.context)))
+        self.floors();self.architecture();self.spear_floor();self.dullahans();self.crossbows();self.transfer_bridge();self.watchers()
+        course=self.d.script(self.root,'CourseModule',kit.fields(courseId='"2-3-TRIAL"',displayName='"아랫궁 왕실 무구실 · 단색 플레이 검증"',entry=kit.ref(self.entry['tr']),exit=kit.ref(self.exit['tr']),minigameSlot='{fileID: 0}',targetSeconds=269,laneWidth=12)+refs('checkpoints',[x['tr'] for x in self.checkpoints])+refs('route',[x['tr'] for x in self.routes])+'  placementBounds:\n    m_Center: {x: 80, y: 0, z: 90}\n    m_Extent: {x: 81, y: 30, z: 93}\n')
+        self.d.script(self.root,'ArmoryCourseTrial',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',course=kit.ref(course),context=kit.ref(self.context),transferBridge=kit.ref(self.transfer)))
         text,ids=stabilize(clean(self.d.render(scene=False)));self.root_id=ids[self.root['tr']]
         return text
 

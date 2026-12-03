@@ -12,6 +12,7 @@ namespace ChessFight.RagdollLab
         [SerializeField] RagdollTuning tuning;
         [SerializeField] CourseModule course;
         [SerializeField] ArmoryCourseContext context;
+        [SerializeField] ArmoryTransferBridge transferBridge;
         [SerializeField, Range(1,12)] int playerCount=12;
         [SerializeField, Min(.2f)] float respawnSeconds=1.5f;
         RagdollPawn[] players;
@@ -27,8 +28,8 @@ namespace ChessFight.RagdollLab
         bool savedCursor,initialized,paused;
         int selected;
         GUIStyle hud;
-        static readonly string[] Titles={"시작","창 바닥","듀라한 내려찍기","휴대 방패 사격장","갑옷 감시 회랑","도착"};
-        static readonly string[] Hints={"각 장치 바로 앞에서 체크포인트를 저장합니다.","빛나는 칸을 보고 연결된 안전 칸으로 이동하세요.","무기 예고를 피하고, 내려찍은 직후 바로 전진하세요.","가까운 방패를 E로 들고, 마우스로 석궁 방향을 바라보며 막으세요. E로 내려놓습니다.","눈이 켜진 시선 안에서는 정지하고, 돌아보면 엄폐 뒤로 이동하세요.","통과 완료. R로 현재 지점, F3로 새 창 배치와 전체 초기화."};
+        static readonly string[] Titles={"왕실 무구실 입구","납품 검수실","중갑 정비실","병기 시험장","의장갑주 진열실","출고"};
+        static readonly string[] Hints={"각 장치 바로 앞에서 체크포인트를 저장합니다.","빛나는 창 칸을 보고 안전한 칸으로 피하세요.","무기 예고를 피하고, 내려찍은 직후 바로 전진하세요.","가까운 방패를 E로 들고, 마우스로 석궁 방향을 바라보며 막으세요. E로 내려놓습니다.","눈이 켜진 시선 안에서는 정지하고, 돌아보면 엄폐 뒤로 이동하세요.","통과 완료. R로 현재 지점, F3로 새 창 배치와 전체 초기화."};
         void Awake()
         {
             if(course==null)course=GetComponent<CourseModule>();
@@ -187,9 +188,15 @@ namespace ChessFight.RagdollLab
         {
             if(players==null)return;
             if(hud==null)hud=new GUIStyle(GUI.skin.label){font=RuntimePanels.KoreanFont,fontSize=16,wordWrap=true};
-            GUI.Box(new Rect(12,12,680,156),GUIContent.none);
             int stage=checkpoint[selected];var time=TimeSpan.FromSeconds(elapsed[selected]);
-            GUI.Label(new Rect(26,20,650,143),$"무구실 · 회색 블록아웃 · 오프라인 검증\n시험 {selected+1}/{players.Length} · {Titles[stage]} · {time.Minutes:00}:{time.Seconds:00} · 낙하 {falls[selected]}회 · 씨앗 {context.Seed}\n{Hints[stage]}\nWASD 이동 · Space 점프 · 좌클릭 밀치기 · E 방패 들기/내리기 · 우클릭 잡기 · Shift 질주\nTab 캐릭터 · 1~4 구간 바로가기 · R 복귀 · F3 새 판 · Esc {(paused?"계속":"메뉴")}",hud);
+            string hint = Hints[stage];
+            if (stage == 3 && transferBridge != null)
+            {
+                if (transferBridge.IsOpen) hint = "운반교 연결 완료. 가운데 운반교나 옆 회랑으로 건너가세요.";
+                else if (transferBridge.IsDeploying) hint = "운반교가 이동 중입니다. 옆 회랑으로 먼저 건너갈 수 있습니다.";
+            }
+            GUI.Box(new Rect(12,12,680,156),GUIContent.none);
+            GUI.Label(new Rect(26,20,650,143),$"왕실 무구실 · 단색 블록아웃 · 오프라인 검증\n시험 {selected+1}/{players.Length} · {Titles[stage]} · {time.Minutes:00}:{time.Seconds:00} · 낙하 {falls[selected]}회 · 씨앗 {context.Seed}\n{hint}\nWASD 이동 · Space 점프 · 좌클릭 밀치기 · E 방패 들기/내리기 · 우클릭 잡기 · Shift 질주\nTab 캐릭터 · 1~4 구간 바로가기 · R 복귀 · F3 새 판 · Esc {(paused?"계속":"메뉴")}",hud);
             if(paused)GUI.Label(new Rect(26,183,650,35),"일시정지 · Esc로 계속",hud);
         }
         void OnDestroy()
