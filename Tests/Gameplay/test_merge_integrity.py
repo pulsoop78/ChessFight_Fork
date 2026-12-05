@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 class MergeIntegrity(unittest.TestCase):
     def test_tracked_text_has_no_conflict_markers(self):
         result = subprocess.run(
-            ['git', 'grep', '-n', '-I', '-E', r'^(<{7} |>{7} |[|]{7} )', '--', '.'],
+            ['git', 'grep', '-n', '-I', '-E', r'^[[:blank:]]*(<{7,}|>{7,}|[|]{7,})([[:blank:]]|$)', '--', '.'],
             cwd=ROOT, text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 1, result.stdout[:4000] + result.stderr)

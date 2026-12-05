@@ -1,15 +1,8 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Art/PawnRushMap/Endgame/Materials/EG_BannerNavy.mat.meta
 guid: 9fb22ae32bd1cb54588e1afef79119e9
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 2100000
-========
-guid: 3bd3e46b9bf00e74cafc12007593b98e
-NativeFormatImporter:
-  externalObjects: {}
-  mainObjectFileID: 4300000
->>>>>>>> upstream/main:Assets/Art/PawnGenerated/Boxes/Box_30x1x1.asset.meta
   userData: 
   assetBundleName: 
   assetBundleVariant: 
