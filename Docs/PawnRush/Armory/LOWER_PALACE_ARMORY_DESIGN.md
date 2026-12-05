@@ -1,6 +1,6 @@
 # 아랫궁 무구실 v2 · 창 바닥 / 듀라한 / 방패 사격장 / 감시 회랑
 
-2026-11-16. 사용자가 확정한 새4종을 바탕으로 만든 **미니맵 레벨디자인**이다. 무채색 오프라인 검증 프리팹과 전용 씬을 별도로 구현했다. [실행 방법/현재 구현 범위](LOWER_PALACE_ARMORY_PLAYTEST.md). Unity 실제 플레이는 아직 확인 전이다.
+2026-11-16. 사용자가 확정한 새4종을 바탕으로 만든 **미니맵 레벨디자인**이다. 무채색 오프라인 검증 프리팹과 전용 씬은 2026-12-05에 비행 석궁, 측면 방패 선반, 마지막 상자 운반 구간을 추가했다. 아래 약도와 표는 초기 설계를 기록한다. [실행 방법/현재 구현 범위](LOWER_PALACE_ARMORY_PLAYTEST.md). Unity 실제 플레이는 아직 확인 전이다.
 
 [미니맵 PNG](LOWER_PALACE_ARMORY_MINIMAP.png) · [편집용 SVG](LOWER_PALACE_ARMORY_MINIMAP.svg) · [좌표 JSON](LOWER_PALACE_ARMORY_LAYOUT.json)
 

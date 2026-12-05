@@ -21,7 +21,7 @@ SCENE='Assets/Scenes/LowerPalaceArmoryTrial.unity'
 PLAN=json.loads((ROOT/'Docs/PawnRush/Armory/LOWER_PALACE_ARMORY_LAYOUT.json').read_text())
 SCRIPT_PATHS={
  'ArmoryCourseContext':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryCourseContext.cs',
- 'ArmoryTransferBridge':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryTransferBridge.cs',
+ 'ArmoryCrateClearance':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryCrateClearance.cs',
  'ArmoryCourseTrial':'Assets/Scripts/RagdollLab/ArmoryCourseTrial.cs',
  'ArmorySpearFloor':'Assets/Scripts/Gameplay/ImportedObstacles/ArmorySpearFloor.cs',
  'ArmoryDullahan':'Assets/Scripts/Gameplay/ImportedObstacles/ArmoryDullahan.cs',
@@ -75,24 +75,25 @@ class Builder:
         self.deck('Upper ramp approach',90,96,90,102,3)
         self.ramp('Fixed ramp 3m to 6m',72,90,96,6,3)
         self.deck('Upper ramp exit',64,72,90,102,6)
-        self.deck('Transfer west landing',64,72,130,142,6)
-        self.deck('Transfer east landing',88,96,130,142,6)
-        self.deck('Service walk west leg',66,72,127,130,6)
-        self.deck('Service walk west corner',66,72,121,127,6)
-        self.deck('Service walk cross span',72,88,121,127,6)
-        self.deck('Service walk east corner',88,94,121,127,6)
-        self.deck('Service walk east leg',88,94,127,130,6)
+        self.deck('Fixed armory cross hall',64,96,130,142,6)
+        self.deck('Shield alcove floor',46,52,99,109,6)
+        for side in (-1,1):
+            x=80+side*8
+            self.deck(f'Freight bay floor {side}',x-2,x+2,161.5,171.5,6)
         self.deck('Final safe connector',86,96,154,166,6)
         for i,z in enumerate((176.25,176.75,177.25,177.75)):
             self.deck('Exit shallow step '+str(i+1),74,86,z-.25,z+.25,6-(i+1)*.25)
         self.deck('Next stage entry strip',74,86,178,182,5)
         heights=(0,0,3,6,6,6);self.checkpoints=[]
         for entry,h in zip(PLAN['checkpoints'],heights):
-            x,z=entry['xz'];point=self.group('Checkpoint '+entry['id'],self.markers,(x,h,z),kit.yaw(-90) if entry['id']=='S' else (0,0,0,1))
+            x,z=entry['xz']
+            if entry['id']=='E': z=175  # Save completion beyond the freight shutter.
+            point=self.group('Checkpoint '+entry['id'],self.markers,(x,h,z),kit.yaw(-90) if entry['id']=='S' else (0,0,0,1))
             self.checkpoints.append(point)
             # Extend the shelf sideways rather than stacking a second coplanar floor.
             if entry['id'] not in ('S','E'):
-                self.deck('Checkpoint '+entry['id']+' west shoulder',x-9,x-6,z-3,z+3,h)
+                if entry['id']!='C3':  # The shield alcove supplies this shoulder.
+                    self.deck('Checkpoint '+entry['id']+' west shoulder',x-9,x-6,z-3,z+3,h)
                 self.deck('Checkpoint '+entry['id']+' east shoulder',x+6,x+9,z-3,z+3,h)
             self.box(point,'Checkpoint floor line',(0,.015,0),(12,.03,.25),'ArmoryTrialLightGray',False)
         # Isolated dead-end waiting pockets never join into a parallel bypass.
@@ -162,6 +163,7 @@ class Builder:
                      'ArmoryTrialLightGray', False)
         self.box(crate, 'Royal inspection plate', (0,h*.7,-d/2-.055), (.57,.39,.11),
                  'ArmoryTrialLightGray', False)
+        return crate
 
     def architecture(self):
         self.box(self.arch, 'Distant storage floor', (80,-12,90), (160,1,180), 'ArmoryTrialDarkGray', False)
@@ -223,7 +225,9 @@ class Builder:
                      'ArmoryTrialLightGray', False, shape='Cylinder', rot=(0,0,.70710678,.70710678))
             self.box(trial, f'Target boss {i}', (68.39,8,z), (.67,.17,.67),
                      'ArmoryTrialDarkGray', False, shape='Cylinder', rot=(0,0,.70710678,.70710678))
-        self.crate(trial, 'Shield stock chest', (67.8,5.2,105), (3.1,1.5,3.0))
+        for z in (130.15,141.85):
+            self.box(trial, f'Cross hall guard rail {z}', (80,6.8,z), (32,1.6,.3),
+                     'ArmoryTrialDarkGray', True, unclimb=True)
 
         gallery = self.group('04 Art - royal guard display', self.arch)
         self.stone_arch(gallery, 'Guard issue arch', (102,6,153), 6.2, 6.3, 1.6)
@@ -233,67 +237,41 @@ class Builder:
         for x,z in ((113,156),(111,162),(67,163),(68,170)):
             self.rack(gallery, f'Guard shield rack {x} {z}', (x,4,z), 'shields', 90)
 
-    def transfer_bridge(self):
-        group = self.group('03b Weapons transfer bridge', self.hazards, (80,6,136))
-        deck = self.group('Moving deck - replace visuals here', group, (16.3,-2.6,0))
-        aligned = self.group('Aligned deck pose', group)
-        walkable = self.group('Walkable colliders', deck)
-        self.d.box(walkable, (16.12,.8,6), (0,-.4,0))
-        wood, metal = 'ArmoryTrialDarkGray', 'ArmoryTrialLightGray'
-        self.box(deck, 'Oak deck body', (0,-.445,0), (16.12,.71,6), wood, False)
-        for i in range(10):
-            self.box(deck, f'Flat decking plank {i:02d}', (-7.19+i*1.598,-.045,0),
-                     (1.56,.09,5.45), 'ArmoryTrialGray', False)
-        for sign in (-1,1):
-            z = sign*2.9
-            self.box(deck, f'Deck edge band {sign}', (0,-.28,z), (16.1,.31,.25), metal, False)
-            self.box(deck, f'Deck rail {sign}', (0,1.0,z), (16.1,.22,.25), wood, False)
-            self.d.box(walkable, (16.1,1.15,.27), (0,.575,z))
-            for i in range(5):
-                self.box(deck, f'Deck post {sign} {i}', (-7.7+3.85*i,.49,z), (.26,.98,.31), metal, False)
-            self.box(group, f'Inset guide rail {sign}', (0,-2.92,z), (16.1,.2,.22), metal, False)
-        for edge in (-1,1):
-            self.box(group, f'Stone landing lip {edge}', (edge*8.2,-.13,0), (.66,.27,6.4), metal, False)
-        self.box(group, 'Counterweight housing', (8.5,1.9,5.9), (3,3.8,2.2), wood, False)
-        self.box(group, 'Counterweight upper drum', (8.5,3.8,5.9), (1.8,1.4,1.8),
-                 metal, False, shape='Cylinder')
-        self.box(group, 'Counterweight chain', (8.5,5.8,5.9), (.23,2.9,.23), metal, False)
-        for i,x in enumerate((-12,0,12)):
-            self.stone_arch(group, f'Stores gallery arcade {i}', (x,-11,10), 4.65, 8, 2.2)
-        for i,x in enumerate((-10,11)):
-            self.banner(group, f'Armoury inventory pennant {i}', x,8.8,7.1)
+    def freight_exit(self):
+        hall = self.group('05 Clear the armory freight', self.hazards, (80,6,166))
+        stone, iron = 'ArmoryTrialLightGray', 'ArmoryTrialDarkGray'
+        for side in (-1,1):
+            self.box(hall, f'Freight side wall {side}', (side*10,3.4,.5),
+                     (.65,6.8,11), stone, True, unclimb=True)
+            # Close the side alcoves at the entrance and where the exit narrows again.
+            for z in (-4.5,5.35):
+                self.box(hall, f'Freight aisle return {side} {z}', (side*8,3.4,z),
+                         (4.1,6.8,.5), stone, True, unclimb=True)
+        self.box(hall, 'Freight passage ceiling', (0,6.8,.5), (20.6,.7,11), stone, True, unclimb=True)
+        shutter = self.group('Freight exit shutter', hall, (0,0,5.1))
+        self.box(shutter, 'Full width cargo shutter', (0,3.26,0),
+                 (12.05,6.6,.62), iron, True, unclimb=True)
+        for x in (-4,-2,0,2,4):
+            self.box(shutter, f'Shutter rib {x}', (x,3.25,-.37), (.26,6.4,.12), stone, False)
+        self.box(shutter, 'Bottom shutter beam', (0,.6,-.43), (12,.3,.2), stone, False)
 
-        # Guard the pit along the L-shaped shoulders and both sides of the fixed detour.
-        rails = self.group('Fixed gallery railings', group)
-        def rail(name, x, z, width, length):
-            self.box(rails, name, (x,.83,z), (width,1.66,length), wood, True, unclimb=True)
-        rail('West north shoulder parapet', -12,5.82,8,.34)
-        rail('East north shoulder parapet', 12,5.82,8,.34)
-        for sign in (-1,1):
-            for end,centre in (('north',4.5),('south',-4.5)):
-                rail(f'Landing pit edge {sign} {end}',sign*8.13,centre,.27,3)
-            rail(f'Walk inside face {sign}',sign*8.14,-7.45,.28,2.9)
-            rail(f'Walk outer face {sign}',sign*13.85,-10.4,.28,9.2)
-        rail('West landing south return',-15,-5.86,2,.28)
-        rail('East landing south return',15,-5.86,2,.28)
-        rail('Service walk long inner edge',0,-9.10,16,.26)
-        rail('Service walk long outer edge',0,-14.85,27.7,.28)
-        # This partition keeps the shield recess from joining the detour early.
-        self.box(group, 'Range and service walk divider', (-14.2,2.05,-10.4),
-                 (.4,4.1,9.2), 'ArmoryTrialLightGray', True, unclimb=True)
-
-        barriers = []
-        for sign in (-1,1):
-            barrier = self.box(group, f'Deployment barrier {sign}', (sign*8.25,1.05,0),
-                               (.28,2.1,6.05), metal, True, unclimb=True)
-            barriers.append(barrier['go'])
-        arrival = self.d.box(group, (20,3.3,12), (-18,1.55,0), True)
-        self.box(group, 'Arrival threshold inlay', (-14,.019,0), (.35,.035,11.4),
-                 metal, False)
-        fields = kit.fields(context=kit.ref(self.context), arrival=kit.ref(arrival), deck=kit.ref(deck['tr']),
-                            alignedPose=kit.ref(aligned['tr']), walkableColliders=kit.ref(walkable['go']),
-                            slideSeconds=5, liftSeconds=1)
-        self.transfer = self.d.script(group, 'ArmoryTransferBridge', fields + refs('barriers', barriers))
+        crates, bays = [], []
+        for i,(x,z) in enumerate(((-2.4,-2),(2.4,-2),(-2.4,1.2),(2.4,1.2))):
+            load = self.crate(hall, f'Movable armory crate {i+1}', (x,0,z), (3.15,1.85,2.4))
+            crates.append(self.d.box(load,(3.28,2.16,2.52),(0,1.08,0)))
+        for i,(x,z) in enumerate(((-7.8,-2.45),(7.8,-2.45),(-7.8,1.65),(7.8,1.65))):
+            bay = self.group(f'Crate bay {i+1}', hall, (x,.18,z))
+            bays.append(bay['tr'])
+            self.box(bay, 'Receiving pallet', (0,-.096,0), (3.65,.18,3.12), iron, False)
+            for edge in (-1,1):
+                self.box(bay, f'Bay side marking {edge}', (edge*1.74,-.015,0), (.13,.03,3.13), stone, False)
+                self.box(bay, f'Bay end marking {edge}', (0,-.015,edge*1.5), (3.46,.03,.13), stone, False)
+            self.box(bay, 'Unload approach line', (-math.copysign(2.35,x),-.163,0),
+                     (.72,.03,2.75), stone, False)
+        self.clearance = self.d.script(hall, 'ArmoryCrateClearance',
+            kit.fields(context=kit.ref(self.context), shutter=kit.ref(shutter['go']),
+                       pickupReach=3, unloadReach=2, carrySpeedScale=.55)
+            + refs('crates',crates) + refs('bays',bays))
 
     def spear_floor(self):
         group=self.group('01 Random spear floor',self.hazards,(58,0,24));zone=self.d.box(group,(12,3,24),(0,1.3,12),True)
@@ -363,29 +341,57 @@ class Builder:
                 warning_parts.append(self.renderer(visual))
             self.d.script(group,'ArmoryDullahan',kit.fields(context=kit.ref(self.context),weaponPivot=kit.ref(pivot['tr']),strikeArea=kit.ref(area),warningVisual=kit.ref(self.renderer(visual)),axe=1 if axe else 0,phaseOffset=1.75 if axe else 0,windupSeconds=1.1,strikeSeconds=.25,holdSeconds=.55,recoverySeconds=.8,restSeconds=.8,pushSpeed=6,upwardSpeed=3,stunSeconds=.8,attackReach=18)+refs('warningParts',warning_parts))
     def crossbows(self):
-        group=self.group('03 Carry shield crossbow gallery',self.hazards,(58,6,108))
-        zone=self.d.box(group,(12,5,20),(0,2.5,10),True)
-        allowed=self.d.box(group,(26,18,33),(0,3,7.5),True)
-        for i,x in enumerate((-4,0,4)):
-            spawn=self.group('Shield supply spawn '+str(i),group,(x,1.1,-4))
-            shield=self.group('Carry shield '+str(i),group,(x,1.1,-4))
-            rb=self.d.rigidbody(shield,False,2)
+        group = self.group('03 Carry shield crossbow gallery', self.hazards, (58,6,108))
+        zone = self.d.box(group,(12,7.25,20),(0,3.375,10),True)
+        allowed = self.d.box(group,(30,18,34),(-2,3,8),True)
+        rack = self.group('Shield rack - west alcove', group, (-9.4,0,-4))
+        self.box(rack,'Rack back',(-1.35,1.85,0),(.35,3.7,9.35),'ArmoryTrialDarkGray',True,unclimb=True)
+        self.box(rack,'Lower shield ledge',(0,.42,0),(2.4,.20,9.2),'ArmoryTrialGray',True)
+        self.box(rack,'Rack header',(-.49,3.1,0),(1.9,.35,9.2),'ArmoryTrialLightGray',False)
+        for i,z in enumerate((-3.1,0,3.1)):
+            self.box(rack,f'Shield hanging hook {i}',(-.65,2.43,z),(1.12,.21,.25),'ArmoryTrialLightGray',False)
+            spawn = self.group(f'Shield supply spawn {i}', rack, (0,1.57,z), kit.yaw(90))
+            shield = self.group(f'Carry shield {i}', rack, (0,1.57,z), kit.yaw(90))
+            rb = self.d.rigidbody(shield,False,2)
             self.box(shield,'Shield plate',(0,0,0),(1.8,2.1,.2),'ArmoryTrialLightGray',True)
             self.box(shield,'Shield grip',(0,0,-.2),(.3,.7,.25),'ArmoryTrialDarkGray',False)
-            self.d.script(shield,'ArmoryCarryShield',kit.fields(context=kit.ref(self.context),body=kit.ref(rb),spawnPoint=kit.ref(spawn['tr']),allowedArea=kit.ref(allowed),recoverySeconds=3,abandonedSeconds=12,lostBelowSpawn=8))
-        emitters=[];projectiles=[]
-        aim_lines=[]
-        for i,(x,z,yaw) in enumerate(((-8,4,90),(-8,10,90),(-8,16,90),(8,4,-90),(8,10,-90),(8,16,-90),(-4,21,180),(0,21,180),(4,21,180))):
-            emitter=self.group('Crossbow emitter '+str(i),group,(x,1.5,z),kit.yaw(yaw));emitters.append(emitter['tr'])
-            self.box(emitter,'Crossbow bow',(0,0,0),(2,.3,.3),'ArmoryTrialDarkGray',False)
-            self.box(emitter,'Crossbow stock',(0,0,.5),(.35,.35,1.4),'ArmoryTrialLightGray',False)
-            aim_lines.append(self.box(group,'Aim warning line '+str(i),(0,-50,0),(.06,.06,1),'ArmoryTrialLightGray',False)['tr'])
+            self.d.script(shield,'ArmoryCarryShield',kit.fields(context=kit.ref(self.context),body=kit.ref(rb),
+                spawnPoint=kit.ref(spawn['tr']),allowedArea=kit.ref(allowed),recoverySeconds=3,abandonedSeconds=12,lostBelowSpawn=8))
+        for z in (-8.8,.85):
+            self.box(group,f'Shield alcove end rail {z}',(-9,1,z),(5.4,2,.27),
+                     'ArmoryTrialDarkGray',True,unclimb=True)
+
+        emitters, projectiles, aim_lines = [], [], []
+        for i,(x,z,yaw) in enumerate(((-8,4,90),(-8,10,90),(-8,16,90),
+                                    (8,4,-90),(8,10,-90),(8,16,-90),(-4,21,180),(0,21,180),(4,21,180))):
+            emitter = self.group(f'Crossbow emitter {i}',group,(x,3.5+i%3*.25,z),kit.yaw(yaw))
+            emitters.append(emitter['tr'])
+            self.box(emitter,'Crossbow stock',(0,0,-.84),(.46,.42,2.7),'ArmoryTrialDarkGray',False)
+            self.box(emitter,'Bolt guide',(0,.21,-.46),(.19,.16,1.6),'ArmoryTrialLightGray',False)
+            for side in (-1,1):
+                self.box(emitter,f'Crossbow inner limb {side}',(side*.65,0,-.26),(1.45,.26,.26),
+                         'ArmoryTrialDarkGray',False,kit.yaw(side*-17))
+                self.box(emitter,f'Crossbow outer limb {side}',(side*1.43,0,-.49),(.49,.22,.23),
+                         'ArmoryTrialDarkGray',False,kit.yaw(side*-44))
+                self.box(emitter,f'Crossbow cord {side}',(side*.72,.11,-.72),(1.55,.05,.065),
+                         'ArmoryTrialLightGray',False,kit.yaw(side*20))
+            for j in range(12):
+                angle = j * math.tau / 12
+                self.box(emitter,f'Levitation ring {j}',(2.05*math.sin(angle),-.67,2.05*math.cos(angle)-.5),
+                         (.81,.045,.12),'ArmoryTrialLightGray',False,kit.yaw(math.degrees(angle)))
+            aim_lines.append(self.box(group,f'Aim warning line {i}',(0,-50,0),(.06,.06,1),
+                             'ArmoryTrialLightGray',False)['tr'])
         for i in range(27):
-            visual=self.box(group,'Pooled arrow '+str(i),(0,-50,0),(.1,.1,1),'ArmoryTrialDarkGray',False)
-            projectiles.append(visual['tr'])
-        for x,z in ((-6,8),(6,14)):
-            cover=self.box(group,'Fixed turning cover '+str(x),(x,1,z),(1,2,3),'ArmoryTrialDarkGray',True,unclimb=True)
-        self.d.script(group,'ArmoryCrossbowGallery',kit.fields(context=kit.ref(self.context),zone=kit.ref(zone),volleySeconds=2.8,telegraphSeconds=1,arrowSpeed=18,hitSpeed=5,stun=.6,hitCooldown=1)+refs('emitters',emitters)+refs('projectileVisuals',projectiles)+refs('aimLines',aim_lines))
+            projectiles.append(self.box(group,f'Pooled arrow {i}',(0,-50,0),(.1,.1,1),
+                               'ArmoryTrialDarkGray',False)['tr'])
+        for x,z in ((-5.3,8),(5.3,14)):
+            self.box(group,f'Fixed turning cover {x}',(x,1.4,z),(1.25,2.8,3),
+                     'ArmoryTrialDarkGray',True,unclimb=True)
+        self.d.script(group,'ArmoryCrossbowGallery',kit.fields(context=kit.ref(self.context),zone=kit.ref(zone),
+            volleySeconds=2.8,telegraphSeconds=1,arrowSpeed=18,hitSpeed=5,stun=.6,hitCooldown=1,
+            hoverDrift=2.6,hoverBob=.8,hoverPeriod=6,hoverSpeed=4)
+            +refs('emitters',emitters)+refs('projectileVisuals',projectiles)+refs('aimLines',aim_lines))
+
     def watchers(self):
         group=self.group('04 Watching armour gallery',self.hazards,(102,6,138))
         zone=self.d.box(group,(12,4,12),(0,2,6),True);watchers=[];eyes=[];fans=[]
@@ -405,9 +411,9 @@ class Builder:
             self.box(group,'Sight blocking display '+str(x),(x,1.75,z),(2,3.5,2),'ArmoryTrialDarkGray',True,unclimb=True)
         self.d.script(group,'ArmoryWatcherGallery',kit.fields(context=kit.ref(self.context),zone=kit.ref(zone),lookSeconds=2,lookAwaySeconds=3.8,turnSeconds=.8,warningSeconds=1.2,range=18,viewAngle=80,hitSpeed=5,stun=1,hitCooldown=2)+refs('watchers',watchers)+refs('eyes',eyes)+refs('sightFans',fans))
     def save(self):
-        self.floors();self.architecture();self.spear_floor();self.dullahans();self.crossbows();self.transfer_bridge();self.watchers()
+        self.floors();self.architecture();self.spear_floor();self.dullahans();self.crossbows();self.watchers();self.freight_exit()
         course=self.d.script(self.root,'CourseModule',kit.fields(courseId='"2-3-TRIAL"',displayName='"아랫궁 왕실 무구실 · 단색 플레이 검증"',entry=kit.ref(self.entry['tr']),exit=kit.ref(self.exit['tr']),minigameSlot='{fileID: 0}',targetSeconds=269,laneWidth=12)+refs('checkpoints',[x['tr'] for x in self.checkpoints])+refs('route',[x['tr'] for x in self.routes])+'  placementBounds:\n    m_Center: {x: 80, y: 0, z: 90}\n    m_Extent: {x: 81, y: 30, z: 93}\n')
-        self.d.script(self.root,'ArmoryCourseTrial',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',course=kit.ref(course),context=kit.ref(self.context),transferBridge=kit.ref(self.transfer)))
+        self.d.script(self.root,'ArmoryCourseTrial',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',course=kit.ref(course),context=kit.ref(self.context),crateClearance=kit.ref(self.clearance)))
         text,ids=stabilize(clean(self.d.render(scene=False)));self.root_id=ids[self.root['tr']]
         return text
 

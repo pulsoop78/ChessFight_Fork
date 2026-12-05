@@ -9,25 +9,26 @@ namespace UnityEngine
 {
  public class SerializeField:Attribute {} public class MinAttribute:Attribute {public MinAttribute(float n){}} public class RangeAttribute:Attribute {public RangeAttribute(float a,float b){}}
  public class GameObject {public bool activeInHierarchy=true;public void SetActive(bool active){activeInHierarchy=active;}}
- public class MonoBehaviour {public bool enabled=true; public Transform transform=new Transform();public T GetComponentInParent<T>()where T:class=>null;}
- public class Transform {public Vector3 position,localPosition,lossyScale=Vector3.one;public Quaternion rotation,localRotation;public Vector3 TransformPoint(Vector3 p)=>position+p;public Vector3 InverseTransformPoint(Vector3 p)=>p-position;public Vector3 TransformDirection(Vector3 p)=>p;}
+ public class MonoBehaviour {public bool enabled=true; public bool isActiveAndEnabled=>enabled; public Transform transform=new Transform();public T GetComponentInParent<T>()where T:class=>null;}
+ public class Transform {public GameObject gameObject=new GameObject();public Vector3 position,localPosition,lossyScale=Vector3.one;public Quaternion rotation,localRotation;public void SetPositionAndRotation(Vector3 p,Quaternion q){position=p;localPosition=p;localRotation=q;}public Vector3 TransformPoint(Vector3 p)=>position+p;public Vector3 InverseTransformPoint(Vector3 p)=>p-position;public Vector3 TransformDirection(Vector3 p)=>p;}
  public struct Vector3
  {
   public float x,y,z;public Vector3(float a,float b,float c){x=a;y=b;z=c;}
-  public static Vector3 zero=>new Vector3();public static Vector3 one=>new Vector3(1,1,1);public static Vector3 up=>new Vector3(0,1,0);public static Vector3 back=>new Vector3(0,0,-1);
+  public static Vector3 zero=>new Vector3();public static Vector3 one=>new Vector3(1,1,1);public static Vector3 up=>new Vector3(0,1,0);public static Vector3 back=>new Vector3(0,0,-1);public static Vector3 forward=>new Vector3(0,0,1);
   public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);
   public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);
   public static Vector3 operator*(Vector3 a,float f)=>new Vector3(a.x*f,a.y*f,a.z*f);
   public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>a+(b-a)*Mathf.Clamp01(t);
   public static Vector3 Scale(Vector3 a,Vector3 b)=>new Vector3(a.x*b.x,a.y*b.y,a.z*b.z);
   public float sqrMagnitude=>x*x+y*y+z*z;public Vector3 normalized {get {float n=(float)Math.Sqrt(sqrMagnitude);return n>0?this*(1/n):new Vector3();}}
+  public void Normalize(){this=normalized;}
   public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.y*b.y+a.z*b.z;
  }
- public struct Quaternion {public float z;public static Quaternion Euler(float a,float b,float c)=>new Quaternion{z=c};public static Quaternion operator*(Quaternion a,Quaternion b)=>new Quaternion{z=a.z+b.z};}
+ public struct Quaternion {public float z;public static Quaternion LookRotation(Vector3 p)=>new Quaternion();public static Vector3 operator*(Quaternion q,Vector3 p)=>p;public static Quaternion Euler(float a,float b,float c)=>new Quaternion{z=c};public static Quaternion operator*(Quaternion a,Quaternion b)=>new Quaternion{z=a.z+b.z};}
  public struct Color {public float r,g,b,a;public Color(float x,float y,float z,float w){r=x;g=y;b=z;a=w;}}
  public class MaterialPropertyBlock {public Color color;public void Clear(){color=default(Color);}}
  public class Renderer {public Color color;public void SetPropertyBlock(MaterialPropertyBlock p){color=p.color;}}
- public class Collider {public ImportedObstacleActor actor;}
+ public class Collider {public bool enabled=true;public ImportedObstacleActor actor;}
  public class BoxCollider:Collider {public Transform transform=new Transform();public Vector3 size,center;}
  public enum QueryTriggerInteraction {Ignore}
  public static class Physics {public static Collider[] found=new Collider[0];public static int OverlapBoxNonAlloc(Vector3 c,Vector3 s,Collider[] target,Quaternion r,int mask,QueryTriggerInteraction q){Array.Copy(found,target,found.Length);return found.Length;}}
@@ -52,45 +53,65 @@ class Harness
  static string Fingerprint(ArmorySpearPattern p){string s="";for(int i=0;i<24;i++)s+=p.Raised(i)?"1":"0";return s;}
  static Vector3 CellPoint(int i,float y=0)=>new Vector3((i%4+.5f)*3-6,y,(i/4+.5f)*4);
  static int RaisedCell(ArmorySpearPattern p){for(int i=0;i<24;i++)if(p.Raised(i))return i;throw new Exception("No raised cell");}
- static void TestTransferBridge()
+ static void TestCrateClearance()
  {
-  var context=new ArmoryCourseContext();
-  var bridge=new ArmoryTransferBridge();
-  var deck=new Transform{localPosition=new Vector3(16.3f,-2.6f,0)};
-  var aligned=new Transform();
-  var walkable=new GameObject();
-  var barrier=new GameObject();
-  var arrival=new BoxCollider{size=new Vector3(20,3.3f,12),center=new Vector3(0,1.55f,0)};
-  Set(bridge,"context",context);Set(bridge,"deck",deck);Set(bridge,"alignedPose",aligned);
-  Set(bridge,"walkableColliders",walkable);Set(bridge,"barriers",new[]{barrier});Set(bridge,"arrival",arrival);
-  Call(bridge,"Awake");
-  Check(!walkable.activeInHierarchy&&barrier.activeInHierarchy,"Stored bridge blocks the shortcut only");
-  var pawn=new ImportedObstacleActor{Position=new Vector3(11,0,0)};
-  Physics.found=new[]{new Collider{actor=pawn}};
-  Call(bridge,"FixedUpdate");
-  Check(!bridge.IsDeploying,"A limb entering the trigger does not start the bridge if the pawn is outside");
-  pawn.Position=Vector3.zero;
-  Call(bridge,"FixedUpdate");
-  context.Now=2.5;Call(bridge,"FixedUpdate");
-  Check(bridge.IsDeploying&&deck.localPosition.x>0&&deck.localPosition.x<16.3f&&deck.localPosition.y==-2.6f,"Translation stays below the landing height");
-  context.Running=false;
-  var paused=deck.localPosition;
-  Call(bridge,"FixedUpdate");
-  Check((deck.localPosition-paused).sqrMagnitude==0,"Paused bridge stays in place");
-  context.Running=true;
-  context.Now=5.5;Call(bridge,"FixedUpdate");
-  Check(!walkable.activeInHierarchy&&barrier.activeInHierarchy&&deck.localPosition.x==0&&deck.localPosition.y<0,"Lift finishes before walking is enabled");
-  context.Now=6;Call(bridge,"FixedUpdate");
-  Check(bridge.IsOpen&&walkable.activeInHierarchy&&!barrier.activeInHierarchy&&deck.localPosition.sqrMagnitude==0,"Aligned deck opens both approaches");
-  context.Now=45;Physics.found=new Collider[0];Call(bridge,"FixedUpdate");
-  Check(bridge.IsOpen,"Bridge stays open through the round");
-  context.RunVersion++;context.Now=0;Call(bridge,"FixedUpdate");
-  Check(!bridge.IsDeploying&&!bridge.IsOpen&&!walkable.activeInHierarchy&&barrier.activeInHierarchy&&deck.localPosition.x==16.3f,"New run restores the stowed bridge even with the same seed");
-  Console.WriteLine("PASS: arrival volume, slide/lift, pause, persistent opening and reset");
+  var context = new ArmoryCourseContext();
+  var course = new ArmoryCrateClearance();
+  var shutter = new GameObject();
+  var crates = new BoxCollider[4];
+  var bays = new Transform[4];
+  for (int i = 0; i < crates.Length; i++)
+  {
+   crates[i] = new BoxCollider { center = Vector3.up };
+   crates[i].transform.SetPositionAndRotation(new Vector3(i * 5, 0, 0), new Quaternion());
+   bays[i] = new Transform { position = new Vector3(i * 5, 0, 8) };
+  }
+  Set(course,"context",context); Set(course,"crates",crates);
+  Set(course,"bays",bays); Set(course,"shutter",shutter);
+  Call(course,"Awake");
+  Check(shutter.activeInHierarchy && course.StoredCount == 0 && !course.IsOpen, "Shutter starts closed");
+  Check(course.CarrySpeedScale < 1, "A carried crate reduces movement");
+  var first = new Transform { position = Vector3.up };
+  var second = new Transform { position = Vector3.up };
+  Check(course.TryPickUp(first, Vector3.forward) && course.IsCarrying(first) && !crates[0].enabled, "Pick up nearest available crate");
+  Check(!course.TryPickUp(second, Vector3.forward), "Two pawns cannot carry one crate");
+  Check(!course.TryStore(first) && course.IsCarrying(first), "E outside the bays keeps the crate held");
+  first.position = bays[0].position + Vector3.up;
+  context.Running = false;
+  Check(!course.TryStore(first), "Cannot move crates while paused");
+  context.Running = true;
+  Check(course.TryStore(first) && course.StoredCount == 1 && shutter.activeInHierarchy, "Placing a crate alone cannot open the exit");
+  second.position = crates[1].transform.position + Vector3.up;
+  Check(course.TryPickUp(second, Vector3.forward), "A second pawn can pick up another crate");
+  second.position = bays[0].position + Vector3.up;
+  Check(!course.TryStore(second), "An occupied bay cannot count twice");
+  course.ReturnCarried(second);
+  Check(!course.IsCarrying(second) && crates[1].enabled && course.StoredCount == 1, "Recovery returns only the crate that was held");
+  for (int i = 1; i < crates.Length; i++)
+  {
+   second.position = crates[i].transform.localPosition + Vector3.up;
+   crates[i].transform.position = crates[i].transform.localPosition;
+   Check(course.TryPickUp(second, Vector3.forward), "Remaining crate can be collected");
+   second.position = bays[i].position + Vector3.up;
+   Check(course.TryStore(second), "Park in a free bay");
+   Check(course.IsOpen == (i == 3), "Exit requires all four crates");
+  }
+  Check(!shutter.activeInHierarchy && !course.IsCarrying(second), "Last crate unlocks the shutter and frees the carrier");
+  context.RunVersion++;
+  Call(course,"FixedUpdate");
+  Check(shutter.activeInHierarchy && !course.IsOpen && course.StoredCount == 0 && crates[0].enabled, "New run restores all obstructions");
+  crates[0].transform.position = crates[0].transform.localPosition;
+  Check(course.TryPickUp(first,Vector3.forward) == false, "No pickup when away from the aisle");
+  first.position=Vector3.up;
+  Check(course.TryPickUp(first,Vector3.forward),"Recover test pickup");
+  first.gameObject.SetActive(false);
+  Call(course,"FixedUpdate");
+  Check(!course.IsCarrying(first) && crates[0].enabled,"Inactive carrier releases the crate to the aisle");
+  Console.WriteLine("PASS: crate carry, separate reservations, valid bays, recovery, last-crate gate and reset");
  }
  static void Main()
  {
-  TestTransferBridge();
+  TestCrateClearance();
   var triples=new int[6];var masks=new int[6,16];int farJumps=0,straightLanes=0;
   for(int seed=0;seed<500;seed++)
   {

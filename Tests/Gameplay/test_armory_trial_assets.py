@@ -74,62 +74,60 @@ class ArmoryTrialAssets(unittest.TestCase):
             for b in self.data.values():
                 if b.startswith(('--- !u!65 ','--- !u!135 ','--- !u!136 ')):
                     self.assertNotIn(number(fields(b)['m_GameObject']),weapon_objects)
-    def test_front_battery_and_smaller_shields(self):
+    def test_floating_bows_and_side_rack_shields(self):
         for i,x in enumerate((54,58,62),6):
-            self.assertEqual(self.position('Crossbow emitter '+str(i)),(x,7.5,129))
+            self.assertEqual(self.position('Crossbow emitter '+str(i)),(x,9.5+i%3*.25,129))
             tid=self.transforms[self.go_by_name['Crossbow emitter '+str(i)]]
             direction=rotate(vector(fields(self.data[str(tid)])['m_LocalRotation']),(0,0,1))
             self.assertAlmostEqual(direction[2],-1)
+        _, gallery, _ = self.scripts('ArmoryCrossbowGallery')[0]
+        self.assertGreater(float(gallery['hoverBob']), 0)
+        self.assertGreater(float(gallery['hoverDrift']), 0)
+        rack = self.transforms[self.go_by_name['Shield rack - west alcove']]
+        for i in range(3):
+            tid = self.transforms[self.go_by_name[f'Carry shield {i}']]
+            self.assertEqual(number(fields(self.data[str(tid)])['m_Father']), rack)
+            self.assertLess(self.position(f'Carry shield {i}')[0], 52)
         plates=[fields(b) for b in self.data.values() if b.startswith('--- !u!4 ') and self.names[number(fields(b)['m_GameObject'])]=='Shield plate']
         self.assertEqual(len(plates),3)
         self.assertTrue(all(vector(f['m_LocalScale'])==(1.8,2.1,.2) for f in plates))
     def test_course_checkpoints_heights_and_route_length(self):
         _,f,b=self.scripts('CourseModule')[0]
         checkpoints=[transform(self.data,t) for t in self.refs(b,'checkpoints')]
-        self.assertEqual(checkpoints,[(80,0,12),(58,0,20),(102,3,64),(58,6,102),(102,6,133),(80,6,170)])
+        self.assertEqual(checkpoints,[(80,0,12),(58,0,20),(102,3,64),(58,6,102),(102,6,133),(80,6,175)])
         route=[transform(self.data,t) for t in self.refs(b,'route')]
         length=sum(math.hypot(a[0]-b[0],a[2]-b[2]) for a,b in zip(route,route[1:]))
         self.assertEqual(length,342)
         self.assertTrue(all(a[2]<=b[2] for a,b in zip(route,route[1:])))
         self.assertEqual(float(f['laneWidth']),12)
         self.assertEqual(transform(self.data,number(f['exit'])),(80,5,181))
-    def test_transfer_bridge_join_and_independent_detour(self):
-        _, bridge, raw = self.scripts('ArmoryTransferBridge')[0]
-        self.assertEqual(float(bridge['slideSeconds']) + float(bridge['liftSeconds']), 6)
-        for gate in self.refs(raw, 'barriers'):
-            self.assertTrue(any(b.startswith('--- !u!65 ') and
-                                number(fields(b)['m_GameObject']) == gate for b in self.data.values()))
-        self.assertEqual(len(self.refs(raw, 'barriers')), 2)
-        deck = number(bridge['deck'])
-        aligned = number(bridge['alignedPose'])
-        self.assertEqual(transform(self.data, aligned), (80, 6, 136))
-        self.assertLess(transform(self.data, deck)[1], 4)
-        walkable = number(bridge['walkableColliders'])
-        decks = [fields(b) for b in self.data.values() if b.startswith('--- !u!65 ') and
-                 number(fields(b)['m_GameObject']) == walkable]
-        surface = next(b for b in decks if vector(b['m_Size'])[0] > 16 and vector(b['m_Size'])[2] == 6)
-        center, size = vector(surface['m_Center']), vector(surface['m_Size'])
-        self.assertEqual(center[1] + size[1] / 2, 0)
-        self.assertLessEqual(80 + center[0] - size[0] / 2, 72)
-        self.assertGreaterEqual(80 + center[0] + size[0] / 2, 88)
-        floors = []
-        for name in ('Transfer west landing', 'Transfer east landing', 'Service walk west leg',
-                     'Service walk west corner', 'Service walk cross span', 'Service walk east corner',
-                     'Service walk east leg'):
-            go = self.go_by_name[name]
-            tid = self.transforms[go]
-            self.assertEqual(transform(self.data, tid, (0,.5,0))[1], 6)
-            self.assertTrue(any(b.startswith('--- !u!65 ') and
-                                number(fields(b)['m_GameObject']) == go for b in self.data.values()))
-            x, _, z = transform(self.data, tid)
-            w, _, length = vector(fields(self.data[str(tid)])['m_LocalScale'])
-            floors.append((x-w/2, x+w/2, z-length/2, z+length/2))
-        def has_floor(x, z):
-            return any(x0 <= x <= x1 and z0 <= z <= z1 for x0,x1,z0,z1 in floors)
-        self.assertFalse(has_floor(80, 136))
-        for col in (69, 91):
-            self.assertTrue(all(has_floor(col, z/2) for z in range(248, 273)))
-        self.assertTrue(all(has_floor(x/2, 124) for x in range(138, 183)))
+    def test_all_crates_and_bays_connect_to_one_full_width_shutter(self):
+        gate_id, cargo, raw = self.scripts('ArmoryCrateClearance')[0]
+        self.assertEqual(len(self.refs(raw,'crates')),4)
+        self.assertEqual(len(self.refs(raw,'bays')),4)
+        self.assertAlmostEqual(float(cargo['carrySpeedScale']),.55)
+        self.assertEqual(self.scripts('ArmoryCourseTrial')[0][1]['crateClearance'],f'{{fileID: {gate_id}}}')
+        for collider in self.refs(raw,'crates'):
+            self.assertTrue(self.data[str(collider)].startswith('--- !u!65 '))
+            go = number(fields(self.data[str(collider)])['m_GameObject'])
+            self.assertTrue(self.names[go].startswith('Movable armory crate '))
+        for marker in self.refs(raw,'bays'):
+            position = transform(self.data,marker)
+            self.assertGreater(abs(position[0]-80),6)
+            self.assertLess(position[2],171)
+        gate = self.transforms[number(cargo['shutter'])]
+        shutter_go = self.go_by_name['Full width cargo shutter']
+        shutter_tid = self.transforms[shutter_go]
+        self.assertEqual(number(fields(self.data[str(shutter_tid)])['m_Father']),gate)
+        self.assertGreaterEqual(vector(fields(self.data[str(shutter_tid)])['m_LocalScale'])[0],12)
+        self.assertTrue(any(b.startswith('--- !u!65 ') and number(fields(b)['m_GameObject'])==shutter_go
+                            for b in self.data.values()))
+        for side in (-1,1):
+            self.assertIn(f'Freight side wall {side}',self.go_by_name)
+            self.assertIn(f'Freight aisle return {side} 5.35',self.go_by_name)
+        connector = self.transforms[self.go_by_name['Fixed armory cross hall']]
+        self.assertEqual(transform(self.data,connector,(0,.5,0)),(80,6,136))
+        self.assertNotIn('Service walk cross span',self.go_by_name)
 
     def test_only_three_neutral_structural_materials(self):
         used=set(re.findall(r'm_Materials:\n  - \{fileID: 2100000, guid: (\w+)',self.text))
