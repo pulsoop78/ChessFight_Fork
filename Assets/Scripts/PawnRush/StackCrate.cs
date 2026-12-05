@@ -11,7 +11,7 @@ namespace ChessFight.PawnRush
     // Only a stack swinging in hits: a pawn in the gap it swings into is shoved out of the row - across it, forward or
     // back by which side of the row the pawn is on, never along into the next stack - and knocked down, and the stack lets
     // it through until it is clear (YardImpact), so nobody is squeezed between two stacks.
-    public sealed class StackCrate : Obstacle
+    public sealed class StackCrate : KinematicObstacle
     {
         [SerializeField] StackRow row;
         [SerializeField] int half, index;

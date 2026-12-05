@@ -12,7 +12,7 @@ namespace ChessFight.PawnRush
     //
     // Self-building from its settings (the object's position is the centre on the floor). Built from code on an
     // inactive object, call Configure before switching it on.
-    public sealed class RotatingCarriageGroup : Obstacle
+    public sealed class RotatingCarriageGroup : KinematicObstacle
     {
         [Tooltip("Degrees per second")]
         [SerializeField] float rotationSpeed = 22f;

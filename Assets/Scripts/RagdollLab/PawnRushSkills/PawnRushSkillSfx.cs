@@ -9,13 +9,10 @@ namespace ChessFight.RagdollLab
     /// The Pawn Rush skills' sounds in the test bed (R114). 승규 picked on the R107 page (each piece its own family, no
     /// coin-like rings, the moments run on into each other): pawn = the Queen of the Hill pawn's sounds as they are
     /// ("퀸 오브 더 힐 사운드랑 똑같게"), queen A 만화 효과음, rook A 만화 효과음, bishop B 마법 줄, knight E 묵직한 말.
-<<<<<<< HEAD
-=======
     /// R647 (승규 님 11-14 "퀸 사운드만 다시 넣어줘 스킬에 맞게"): the queen's three clips made again for her real look (air,
     /// light, a shock wave - no longer cartoon): QueenWindup = air drawn in, rising for exactly her 0.35 s windup and peaking
     /// on the "펑"; QueenBlast = a punchy air-cannon thump and outward gust over a low air boom; QueenHit = a short hard
     /// wooden knock (the piece struck). ElevenLabs takes, cut and mixed (no ring, no voice); same names, so nothing else changed.
->>>>>>> upstream/main
     ///
     /// The clips are in Resources/PawnRushSkillSfx, named after the moment (Tools/Sfx/PawnRushSkills/export_unity.py
     /// wrote them); the pawn's come from Resources/SharedSkills/Sfx (PawnDash, PawnBump, PawnCrouch). Prepared once when
@@ -49,15 +46,6 @@ namespace ChessFight.RagdollLab
         /// <summary>How loud each sound is next to the others (1 = the matched level). Times the settings' effects volume.</summary>
         static readonly Dictionary<string, float> Level = new Dictionary<string, float>
         {
-<<<<<<< HEAD
-            { "PawnDash", 0.6f }, { "PawnBump", 0.85f }, { "PawnCrouch", 0.65f },
-            { "QueenWindup", 0.7f }, { "QueenBlast", 1f }, { "QueenHit", 0.8f },
-            { "RookTick", 0.35f }, { "RookLock", 0.6f }, { "RookDash", 0.6f }, { "RookHit", 0.85f }, { "RookWall", 1f },
-            { "BishopThrow", 0.6f }, { "BishopLand", 0.7f }, { "BishopArm", 0.7f }, { "BishopHum", 0.35f },
-            { "BishopTrip", 0.95f }, { "BishopEnd", 0.6f },
-            { "KnightLeap", 0.7f }, { "KnightTurn", 0.7f }, { "KnightLand", 0.8f }, { "KnightStomp", 1f },
-            { "KnightDaze", 0.4f }, { "KnightAir", 0.3f },
-=======
             // R652: the movement moments (ArtSource/PawnRush/Sfx/bake_moves.py), set under the skills: after Prepare the
             // pawn's dash plays at -22 dB and the hits at -15 to -17 (50 ms loudness); the dive at -21, the grab -23,
             // the jump -24, a landing on the feet -23 (quieter for a small drop), a flop -19.
@@ -83,7 +71,6 @@ namespace ChessFight.RagdollLab
             { "RookTick", 0.35f },
             { "KnightLeap", 0.7f }, { "KnightTurn", 0.7f }, { "KnightLand", 0.8f }, { "KnightStomp", 1f },
             { "KnightAir", 0.3f },
->>>>>>> upstream/main
             // R153 2nd (승규 님 10-16: "그에 맞는 사슬 소리 모든 sfx 적용 해줘"): the rook's chain, one heavy iron chain for every
             // moment (ElevenLabs, low-passed and taken 2-3 semitones down so no bright jingle rings), and the "no target" knock.
             { "ChainThrow", 0.7f }, { "ChainRun", 0.45f }, { "ChainBite", 0.9f }, { "ChainPull", 0.75f }, { "ChainOffer", 0.5f },
@@ -174,8 +161,6 @@ namespace ChessFight.RagdollLab
         {
             switch (e.kind)
             {
-<<<<<<< HEAD
-=======
                 // R652: movement, one per pawn even when two pawns do the same thing in one frame (each keeps its own
                 // place on screen), a little off pitch each time so twelve pawns' jumps are not one machine.
                 case SkillFxKind.CourseDive: Play("CourseDive", e.at, Wobble(), groupHits: false); break;
@@ -191,7 +176,6 @@ namespace ChessFight.RagdollLab
                     else
                         Play("CourseLandLight", e.at, Wobble(), Mathf.Lerp(.6f, 1f, Mathf.InverseLerp(2.2f, 6f, e.size)), false);
                     break;
->>>>>>> upstream/main
                 case SkillFxKind.PawnStep: Play("PawnDash", e.at, e.count >= 2 ? 3f : 0f); break;
                 // Straight shove and diagonal knock-over: the same bump, the knock-over lower and heavier.
                 case SkillFxKind.PawnHit: Play("PawnBump", e.at, e.count == 1 ? -3f : 0f, e.count == 1 ? 1.1f : 1f); break;
@@ -200,17 +184,6 @@ namespace ChessFight.RagdollLab
                 // 10-25 (the queen drawn for real): each piece her shock hits, the knocked-down one lower and heavier. Silent
                 // until Resources/PawnRushSkillSfx/QueenHit is there.
                 case SkillFxKind.QueenHit: Play("QueenHit", e.at, e.count == 1 ? -2f : 0f, e.count == 1 ? 1.1f : 0.85f); break;
-<<<<<<< HEAD
-                // The charge keeps sounding under its hits (it ends with the dash). R115: one impact, no rising pitch —
-                // hits one, two, three a whole tone apart sounded like a piano scale (승규 님 "피아노 같은 소리 말고
-                // 임펙트 있는 소리"); later hits are only a little louder, the stopping fourth a little lower and heavier.
-                case SkillFxKind.RookHit: Play("RookHit", e.at, 0f, 1f + 0.08f * Mathf.Clamp(e.count - 1, 0, 2)); break;
-                case SkillFxKind.RookStop: Play("RookHit", e.at, -2f, 1.25f); break;
-                case SkillFxKind.RookWall: Play("RookWall", e.at); break;
-                case SkillFxKind.RookBarricade: Play("RookWall", e.at, 3f, 0.8f); break;
-                case SkillFxKind.RookSlam: Play("RookWall", e.at, -2f); break;
-=======
->>>>>>> upstream/main
                 case SkillFxKind.BishopWire:
                     Play("BishopLand", e.at);
                     if (e.source is SkillTripwire w && !wires.ContainsKey(w)) wires[w] = new WireWatch { armed = w.Armed, at = e.at };
@@ -390,17 +363,6 @@ namespace ChessFight.RagdollLab
         void PlayLater(float delay, string name, Vector3 at, float semitones = 0f, float level = 1f)
             => later.Add(new Later { at = Time.unscaledTime + delay, name = name, where = at, semitones = semitones, level = level });
 
-<<<<<<< HEAD
-        AudioSource Play(string name, Vector3 at, float semitones = 0f, float level = 1f)
-        {
-            if (!sound || !sounds.TryGetValue(name, out var s)) return null;
-            // The same sound twice in one frame (two pieces hit at once) plays once.
-            string key = name + semitones;
-            if (lastFrame.TryGetValue(key, out int f) && f == Time.frameCount) return null;
-            lastFrame[key] = Time.frameCount;
-            Count[name] = Count.TryGetValue(name, out int n) ? n + 1 : 1;
-            float gain = Mathf.Clamp01(volume * level * (Level.TryGetValue(name, out float l) ? l : 1f) * ChessFight.Game.GameSettings.Effects);
-=======
         /// <summary>R652: up to a third of a semitone either way, for the movement sounds.</summary>
         static float Wobble() => UnityEngine.Random.Range(-.35f, .35f);
 
@@ -431,7 +393,6 @@ namespace ChessFight.RagdollLab
             float gain = Mathf.Clamp01(volume * level * (Level.TryGetValue(name, out float l) ? l : 1f) * ChessFight.Game.GameSettings.Effects);
             // R529: in a course section, heard only inside it and quieter with distance (1 anywhere else)
             gain *= ChessFight.Gameplay.CourseSoundPlace.Gain(at);
->>>>>>> upstream/main
             float pan = Pan(at);
             var a = FreeVoice();
             a.Stop();

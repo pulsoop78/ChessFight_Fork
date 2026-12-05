@@ -93,7 +93,7 @@ class StraightWarRoom(unittest.TestCase):
             p=transform(t.data,t.owners[number(collider['m_GameObject'])])
             areas.append((p[0]-size[0]/2,p[0]+size[0]/2))
         self.assertEqual(sorted(areas),[(-9,0),(0,9)])
-        _,game,_=t.scripts_of('GiantChessCourse')[0]
+        _,game,_=t.scripts_of('GiantChessTrial')[0]
         self.assertEqual(float(game['tileSize']),14)
         preview=number(game['boardPreview']);tid=t.owners[preview]
         self.assertEqual(transform(t.data,tid,(-64,0,128)),(-56,0,112))

@@ -12,7 +12,7 @@ namespace ChessFight.PawnRush
     // Self-building: the object needs only this component (a Rigidbody comes with Obstacle). Its own position is
     // the start, `endOffset` (in its own axes; its nose is +z) the end. Built from code on an inactive object, call
     // Configure before switching it on.
-    public sealed class ChargingCarriage : Obstacle
+    public sealed class ChargingCarriage : KinematicObstacle
     {
         [Header("Path")]
         [Tooltip("Where the charge ends, from where it waits, in the carriage's own axes (its nose is +z)")]

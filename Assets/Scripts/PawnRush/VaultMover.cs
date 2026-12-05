@@ -21,7 +21,7 @@ namespace ChessFight.PawnRush
     // Configure it on an INACTIVE object, before Awake evaluates the first pose. Lambdas handed to it must not capture a loop
     // variable: copy the index into a local inside the loop first (for (int k = 0; ...) { int d = k; ... DrawerOut(d, t) ... }),
     // or every mover reads the last index.
-    public sealed class VaultMover : Obstacle
+    public sealed class VaultMover : KinematicObstacle
     {
         // Moving: a point of it faster than this (m/s), or turning faster than TurnSpeed (degrees per second).
         const float MoveSpeed = .01f, TurnSpeed = .1f;

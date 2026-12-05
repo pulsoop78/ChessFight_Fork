@@ -193,6 +193,8 @@ check_boundaries() {
     local match code
     while IFS= read -r match; do
       code="${match#*:}"; code="${code#*:}"; code="${code%%//*}"
+      # The fly camera uses this component name through reflection.
+      code="${code//\"LabGame\"/}"
       if [[ "$code" =~ $pattern ]]; then printf '%s\n' "$match"; fi
     done < <(grep -rnE "$pattern" "$@" --include='*.cs' --include='*.asmdef' || true)
   }
@@ -232,26 +234,15 @@ check_obstacle_clock() {
              Assets/Prototype/PawnRush/Scripts/Gameplay Assets/Prototype/PawnRush/Scripts/RagdollLab \
              Assets/Prototype/PawnRush/Scripts/PawnRush 2>/dev/null \
              | grep -vE 'LabAutoTest|Test|Editor/|/RagdollPawn[^/]*\.cs$'); do
-<<<<<<< HEAD
-    if grep -qE 'MovePosition|MoveRotation' "$f" && ! grep -qE 'ObstacleClock|SharedTime|: *KinematicObstacle|: *Obstacle\b' "$f"; then
-=======
     if grep -qE 'MovePosition|MoveRotation' "$f"; then
->>>>>>> upstream/main
       if grep -q 'StateDrivenMover:' "$f"; then echo "NOTE: state-driven mover, offline only: $f"
-      elif ! grep -qE 'ObstacleClock|: *Obstacle\b' "$f"; then echo "$f"; bad=1; fi; fi
+      elif ! grep -qE 'ObstacleClock|: *(KinematicObstacle|RoyalLibraryMotion|Obstacle)\b' "$f"; then echo "$f"; bad=1; fi; fi
   done
   if [ $bad -eq 0 ]; then echo "PASS: every moving obstacle runs on ObstacleClock"
   else echo "FAIL: the kinematic movers above do not read ObstacleClock (use KinematicObstacle or SharedTime)"; fi
   return $bad
 }
 
-<<<<<<< HEAD
-check_boundaries
-check_obstacle_clock
-if command -v python3 >/dev/null 2>&1; then
-  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Tests/Gameplay -p 'test_*.py' -v
-fi
-=======
 # R526: an effect shader that runtime code finds by name ("ChessFight/VFX/...") must be in every player build. A build
 # takes a shader in only when something in it references it, and Shader.Find cannot see one it left out: the 11-09 build
 # drew none of the grand stair hall's falling-piece, chandelier and fan effects. Assets/Resources/VfxShaderKeep.asset
@@ -299,7 +290,9 @@ check_boundaries
 check_obstacle_clock
 check_build_shaders
 check_ui_filter_shaders
->>>>>>> upstream/main
+if command -v python3 >/dev/null 2>&1; then
+  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s Tests/Gameplay -p 'test_*.py' -v
+fi
 if [ "${1:-}" = "--checks-only" ]; then exit 0; fi
 ensure_mono
 run_tests

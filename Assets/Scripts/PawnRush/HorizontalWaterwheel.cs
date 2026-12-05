@@ -15,7 +15,7 @@ namespace ChessFight.PawnRush
     // The object's position is the axle's centre. The walkways are described by passageOffset, passageWidth and
     // deckBelowAxle only for the timing report (the console line on Play and OpenSeconds); the map builds them.
     // Self-building; built from code on an inactive object, call Configure before switching it on.
-    public sealed class HorizontalWaterwheel : Obstacle
+    public sealed class HorizontalWaterwheel : KinematicObstacle
     {
         // The frame's width and the wheel's depth a map lays its walkways and their gap by (the defaults below).
         public const float DefaultRim = .6f, DefaultDepth = 1f;

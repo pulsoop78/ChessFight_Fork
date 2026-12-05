@@ -11,7 +11,7 @@ namespace ChessFight.PawnRush
     // by `travel`; what it meets it pushes, by contact - its leading edge is a prow, so a pawn caught between the
     // two leaves is squeezed out up or down the deck, not crushed.
     // (It takes the place of R712's TelescopeRam, which had the same kind of cycle and no use in structure v0.3.)
-    public sealed class IrisLeaf : Obstacle
+    public sealed class IrisLeaf : KinematicObstacle
     {
         [SerializeField] float travel = 2.5f;
         [SerializeField] float open = 2.4f, warn = .8f, close = .5f, shut = .8f, reopen = .5f;

@@ -13,7 +13,7 @@ class TypewriterTests(unittest.TestCase):
     def test_actual_rules_and_footing(self):
         with tempfile.TemporaryDirectory() as temp:
             exe=str(Path(temp)/'Keys.exe')
-            subprocess.run(['mcs','-langversion:experimental','-out:'+exe,str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/TypewriterStairs.cs'),str(ROOT/'Tests/Gameplay/Fixtures/TypewriterHarness.cs'),str(ROOT/'Assets/Scripts/Core/TypewriterMemory.cs'),str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/TypewriterKey.cs'),str(ROOT/'Assets/Scripts/Gameplay/Obstacles/IJumpSpringSurface.cs'),str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/ClosingBook.cs')],check=True)
+            subprocess.run(['mcs','-langversion:experimental','-out:'+exe,str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/TypewriterStairs.cs'),str(ROOT/'Tests/Gameplay/Fixtures/TypewriterHarness.cs'),str(ROOT/'Assets/Scripts/Core/TypewriterMemory.cs'),str(ROOT/'Assets/Scripts/Core/SeededSchedule.cs'),str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/TypewriterKey.cs'),str(ROOT/'Assets/Scripts/Gameplay/Obstacles/IJumpSpringSurface.cs'),str(ROOT/'Assets/Scripts/Gameplay/ImportedObstacles/ClosingBook.cs')],check=True)
             subprocess.run(['mono',exe],check=True)
 
     def test_active_prefab_has_printed_document_and_reachable_safe_keys(self):

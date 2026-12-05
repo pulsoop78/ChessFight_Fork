@@ -28,7 +28,7 @@ namespace ChessFight.PawnRush
     // R659 (the user's zone 1: "말과 말이 이끄는 마차들이 돌아다니며"): it can also be a team - the carriage with a
     // pair of harnessed horses in front, one long body - or a loose horse, smaller and faster, which rears through its
     // aim instead of lighting lamps. The fleet gives each its own reach and turn (RoamingFleet radii / turns).
-    public sealed partial class RoamingCarriage : Obstacle, IHitTurns
+    public sealed partial class RoamingCarriage : KinematicObstacle, IHitTurns
     {
         public enum Look { Carriage, Team, Horse }
 

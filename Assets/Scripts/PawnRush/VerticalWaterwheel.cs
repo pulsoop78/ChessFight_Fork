@@ -18,7 +18,7 @@ namespace ChessFight.PawnRush
     //
     // The object's position is the axle's centre. Self-building; built from code on an inactive object, call
     // Configure before switching it on.
-    public sealed class VerticalWaterwheel : Obstacle
+    public sealed class VerticalWaterwheel : KinematicObstacle
     {
         [Tooltip("Degrees per second")]
         [SerializeField] float rotationSpeed = 28f;

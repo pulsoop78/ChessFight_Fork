@@ -14,7 +14,7 @@ namespace ChessFight.PawnRush
     // feet (R287: the 6v6 review found the hit taken at the hips, where the roll adds to the piece's speed, throwing it
     // up or down the slope by the piece's size). The drop starts inside the gatehouse's lintel, so an orange disc on the lane shows where the
     // piece will land from MarkLead before it falls, worked out from the clock like the piece.
-    public sealed class RollingCargo : Obstacle
+    public sealed class RollingCargo : KinematicObstacle
     {
         // How long before the drop the landing mark shows (s).
         public const float MarkLead = 1f;

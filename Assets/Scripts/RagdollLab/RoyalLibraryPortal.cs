@@ -9,14 +9,8 @@ namespace ChessFight.RagdollLab
         [SerializeField, Min(.2f)] float revealSeconds = 1.6f;
         [SerializeField, Range(0,25)] float fovExpansion = 16;
         [SerializeField, Min(0)] float cameraPullback = 7;
-<<<<<<< HEAD
         public event System.Action Traversed;
         public Transform Entrance => threshold;
-        LabCamera rig; RagdollPawn observed;
-        float previousZ, elapsed, savedFov, savedDistance;
-        bool revealing;
-        void Awake() { rig=FindFirstObjectByType<LabCamera>(); }
-=======
         LabCamera rig; RagdollPawn observed;
         float previousZ, elapsed, savedFov, savedDistance;
         bool revealing;
@@ -35,7 +29,6 @@ namespace ChessFight.RagdollLab
             { veil.SetActive(false); revealing=true; elapsed=0; }
             previousZ=p.z;
         }
->>>>>>> upstream/main
         public void ResetPresentation()
         {
             Restore(); observed=null;
@@ -48,20 +41,14 @@ namespace ChessFight.RagdollLab
         }
         void Update()
         {
-<<<<<<< HEAD
-=======
             if(rig==null && match!=null) { RoundReveal(); return; }
->>>>>>> upstream/main
             if(rig==null || threshold==null || rig.soloTarget==null) return;
             var pawn=rig.soloTarget;
             Vector3 p=threshold.InverseTransformPoint(pawn.Hips.position);
             if(pawn!=observed) { Restore();observed=pawn;previousZ=p.z; }
             if(previousZ<0 && p.z>=0 && Mathf.Abs(p.x)<5 && p.y>-1 && p.y<8 && !revealing)
             {
-<<<<<<< HEAD
                 Traversed?.Invoke();
-=======
->>>>>>> upstream/main
                 savedFov=rig.baseFov;savedDistance=rig.distance;elapsed=0;revealing=true;
                 if(veil!=null) veil.SetActive(false);
             }

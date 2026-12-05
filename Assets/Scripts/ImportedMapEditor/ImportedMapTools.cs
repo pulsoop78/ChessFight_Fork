@@ -54,11 +54,7 @@ namespace ChessFight.Maps.Editor
                 }
                 finally{PrefabUtility.UnloadPrefabContents(go);}
             }
-<<<<<<< HEAD
             if(prefabs!=20)throw new Exception("Expected 19 base prefabs and one round vent variant, found "+prefabs);
-=======
-            if(prefabs!=19)throw new Exception("Expected 19 obstacle prefabs, found "+prefabs);
->>>>>>> upstream/main
             // Reuse the destination's existing offline driver and ragdoll prefab.
             // It is a scene fixture, not an imported player implementation.
             var fixture=roots.FirstOrDefault(g=>g.name=="Core Playtest");
@@ -99,7 +95,6 @@ namespace ChessFight.Maps.Editor
         }
     }
 }
-<<<<<<< HEAD
 
 namespace ChessFight.Maps.Editor
 {
@@ -204,5 +199,3 @@ namespace ChessFight.Maps.Editor
         }
     }
 }
-=======
->>>>>>> upstream/main

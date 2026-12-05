@@ -1,7 +1,5 @@
 # 폰 러쉬 스킬 효과음 — 시안 (R101 · 기물별 2차 R107) · 넣기 (R114)
 
-<<<<<<< HEAD
-=======
 ## R850 무료 요금제에서 만든 마지막 4개 — 폰 걸음 · 밀침 · 도움, 칼 맞는 소리 (2026-11-26, 사용자가 번호로 고름 · Unity 확인 전)
 
 **왜:** 업그레이드(2026-10-29 22:42 KST) 전 ElevenLabs 무료 요금제에서 만든 소리가 게임에 4개 남아 있었다(11-26 클라우드 세션이 게임 소리 445개를 업그레이드 전 기록의 파일 내용과 비교한 결과를 사용자가 전함 — 이 세션은 그 비교를 다시 하지 않음). `SharedSkills/Sfx/PawnDash · PawnBump · PawnCrouch`(2026-10-10 퀸 오브 더 힐 시안의 원본 그대로, 폰 러쉬 폰이 씀)와 `SwordFightSkillSfx/SwordHit.wav`(10-29 후보 B에 `sword_hit_thick.py`로 몸통을 더한 것). R845가 `SwordHit.wav`를 "코드로 만든 소리"로 보고 뺀 것은 틀렸다 — 바탕이 무료 테이크였다. 코드만으로 만든 것은 `SwingPawn` · `SwingRook`뿐이다.
@@ -86,7 +84,6 @@
 - **출처 기록:** 후보 원본 `ArtSource/SkillSfxRegen2026/takes/폴더/이름_생성id.mp3`, 세션 id → 소리 `Tools/Sfx/Regen2026/sessions.json`, 노드 `nodes.json`, 고른 것 `picks.json`. 도구 · 순서: [Tools/Sfx/Regen2026/README.md](../../Tools/Sfx/Regen2026/README.md).
 - **사용자 확인 전:** 새 소리는 옛 소리와 다르게 들린다. 사용자가 Unity에서 들어 보고 승인해야 한다(특히 다시 쓴 59개의 느낌 · 크기 · 타이밍). 확인 목록: [VALIDATION R845](../Network/VALIDATION.md).
 
->>>>>>> upstream/main
 ## R122 퀸 오브 더 힐 나이트 = 폰 러쉬 나이트 소리 (2026-10-13)
 
 승규 님 "퀸 오브 더 힐 나이트 스킬 소리 바꿔줘" → 퀸 오브 더 힐 나이트 5개(`KnightLock`·`KnightLeap`·`KnightLand`·`KnightFlatten`·`KnightFall`)를 이 문서의 폰 러쉬 나이트 E "묵직한 말" 파일(`KnightTurn`·`KnightLeap`·`KnightLand`·`KnightStomp`·`KnightDaze`)로 복사. 자세한 표는 [QUEEN_HILL §R122](QUEEN_HILL.md).

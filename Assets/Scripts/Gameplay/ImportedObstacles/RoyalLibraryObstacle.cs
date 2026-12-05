@@ -3,16 +3,10 @@ using UnityEngine;
 
 namespace ChessFight.ProtectKing
 {
-    // seoungtest: the Royal Library course (pr/2, GiantChessCourse scene) was written against pr/2's lighter
-    // Obstacle base (identity + clock only) and its abstract ObstacleMotion. This branch's Obstacle drives a
-    // kinematic Rigidbody from Evaluate and its ObstacleMotion is a sealed inspector-driven mover, so the
-    // imported library pieces derive from these two copies of pr/2's bases instead. Nothing else uses them.
-    public abstract class RoyalLibraryObstacle : MonoBehaviour
-    {
-        protected double SharedTime => ObstacleClock.Now;
-    }
+    // The library also has obstacles driven by occupancy and player input.
+    public abstract class RoyalLibraryObstacle : Obstacle { }
 
-    // pr/2's ObstacleMotion: shared Rigidbody transport; the concrete class writes the pose.
+    // Rigidbody transport is shared while concrete obstacle classes supply the pose and tuning.
     public abstract class RoyalLibraryMotion : RoyalLibraryObstacle
     {
         Rigidbody body;

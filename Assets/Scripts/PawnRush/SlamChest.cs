@@ -24,7 +24,7 @@ namespace ChessFight.PawnRush
     // crane's crate does (YardImpact, judged by the part it touches), and the knocked-down are let through the chest
     // until it is hoisted, so nobody is left under it. On the heavy berth (R661, CargoSlam.Lowered) the chest is never let
     // go: the chains stay on it as the winch lowers it, and it is set down hard, sits a long while and is taken on.
-    public sealed partial class SlamChest : Obstacle
+    public sealed partial class SlamChest : KinematicObstacle
     {
         public enum Stage { Carried, Held, Falling, Down, Hoisted }
 

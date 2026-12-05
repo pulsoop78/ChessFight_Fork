@@ -20,7 +20,7 @@ namespace ChessFight.PawnRush
     //
     // Configure builds the deck at once, not in Awake: the validators build the vault in Edit mode, where Awake never runs, and
     // must still find the deck, its collider and its CourseFloor (the rim cue is the cue builder's child of this root).
-    public sealed class VaultPlate : Obstacle
+    public sealed class VaultPlate : KinematicObstacle
     {
         public const string DeckName = "RV plate deck";
 

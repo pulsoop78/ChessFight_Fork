@@ -10,7 +10,7 @@ class LibraryAudio(unittest.TestCase):
             subprocess.run(['mono',exe],check=True)
     def test_both_prefabs_have_audio_and_nine_edited_clips(self):
         guid=re.search(r'guid: (\w+)',(ROOT/'Assets/Scripts/RagdollLab/RoyalLibraryAudio.cs.meta').read_text())[1]
-        for name in ('Assets/Prefabs/Obstacles/WarRoomComplete.prefab','Assets/Resources/RoyalPalace/WarRoomComplete.prefab'):
+        for name in ('Assets/Prefabs/Obstacles/WarRoomTrial.prefab','Assets/Resources/RoyalPalace/WarRoomComplete.prefab'):
             self.assertEqual((ROOT/name).read_text().count('guid: '+guid),1)
         folder=ROOT/'Assets/Resources/RoyalLibraryAudio'
         self.assertEqual({p.stem for p in folder.glob('*.mp3')},{'Placement','Typewriter','Thinking','Stamp','BookOpen','BookClose','Portal','Ambience','TypewriterWrong'})

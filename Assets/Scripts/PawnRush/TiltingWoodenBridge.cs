@@ -15,7 +15,7 @@ namespace ChessFight.PawnRush
     // The object's position is on the hinge line. LongSide (the default): the deck runs along local +z for `length`
     // and out to local +x for `width`; its +x edge rises and riders go off over the hinge edge at x 0. NearEnd: the
     // deck runs along +z from the hinge, `width` across x, and its far end rises (a drawbridge).
-    public sealed class TiltingWoodenBridge : Obstacle
+    public sealed class TiltingWoodenBridge : KinematicObstacle
     {
         public enum Hinge { LongSide, NearEnd }
 

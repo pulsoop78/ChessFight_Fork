@@ -25,7 +25,7 @@ namespace ChessFight.PawnRush
     // R659 (zone 2, the sorting yard's machines): a cart is a loaded cargo cart on a track - it runs out to the end, holds,
     // and with returnBolts runs back as hard as it came without turning (a cart has two noses: its shell reaches ahead of
     // whichever end leads), warned by its red beacon and the line both ways.
-    public sealed class StableCharger : Obstacle, IHitTurns
+    public sealed class StableCharger : KinematicObstacle, IHitTurns
     {
         public enum Look { Carriage, Horse, Cart }
 

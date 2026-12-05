@@ -4,8 +4,8 @@ using UnityEngine;
 using ChessFight.RagdollLab;
 namespace UnityEngine {
  public class SerializeField:Attribute{} public class MinAttribute:Attribute{public MinAttribute(float f){}} public class RangeAttribute:Attribute{public RangeAttribute(float a,float b){}}
- public class MonoBehaviour {public T FindFirstObjectByType<T>() where T:class=>LabCamera.Active as T;}
- public class GameObject {public bool active=true;public void SetActive(bool b){active=b;}}
+ public class MonoBehaviour {public T GetComponentInParent<T>() where T:class=>null;public T FindFirstObjectByType<T>() where T:class=>LabCamera.Active as T;}
+ public class GameObject {public bool active=true;public bool activeSelf=>active;public void SetActive(bool b){active=b;}}
  public class Transform {public Vector3 position;public Vector3 InverseTransformPoint(Vector3 p)=>p;}
  public struct Vector3 {public float x,y,z;public Vector3(float a,float b,float c){x=a;y=b;z=c;}}
  public struct Color {public Color(float a,float b,float c,float d){}}
@@ -16,6 +16,7 @@ namespace UnityEngine {
  public static class Time {public static float deltaTime=.1f;}
  public static class Mathf {public const float PI=(float)Math.PI;public static float Abs(float f)=>Math.Abs(f);public static float Max(float a,float b)=>Math.Max(a,b);public static float Sin(float f)=>(float)Math.Sin(f);public static float Clamp01(float f)=>Math.Max(0,Math.Min(1,f));}
 }
+namespace ChessFight.ProtectKing {public class RoyalLibraryMatch {public Transform LocalFollow;}}
 namespace ChessFight.RagdollLab {
  public class LabCamera {public static LabCamera Active;public RagdollPawn soloTarget;public float baseFov=60,distance=12;}
  public class RagdollPawn {public Transform Hips=new Transform();}

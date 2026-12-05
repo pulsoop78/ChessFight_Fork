@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace ChessFight.ProtectKing
 {
-    public enum MotionKind { Translate, Rotate, Gate }
 
     // Generic authored course scenery. The fifteen named hazards keep their own tuning classes.
-    public sealed class CourseObstacleMotion : ObstacleMotion
+    public sealed class CourseObstacleMotion : RoyalLibraryMotion
     {
         [SerializeField] public MotionKind kind;
         [SerializeField] public Vector3 axis = Vector3.right;

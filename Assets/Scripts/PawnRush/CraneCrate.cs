@@ -16,7 +16,7 @@ namespace ChessFight.PawnRush
     // (YardImpact: the underside is the face coming at it; carried high along the beam it is out of everyone's reach, and
     // sitting still it is only a box). An orange disc on the floor shows where it will land from MarkLead before it does,
     // worked out from the clock like the crate; the trolley and the rope over it are pictures moved the same way.
-    public sealed class CraneCrate : Obstacle
+    public sealed class CraneCrate : KinematicObstacle
     {
         // How long before the crate lands the landing mark shows (s).
         public const float MarkLead = 1f;

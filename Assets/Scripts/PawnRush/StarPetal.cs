@@ -9,7 +9,7 @@ namespace ChessFight.PawnRush
     // The petal's origin is its hinge - its edge by the core, along its own x - and its +z points out from the star,
     // so it folds by turning about x. A pure function of the shared obstacle clock, as every obstacle is: whoever
     // stands on it rides it down and slides off.
-    public sealed class StarPetal : Obstacle
+    public sealed class StarPetal : KinematicObstacle
     {
         [Tooltip("0 folds first.")]
         [SerializeField] int order;

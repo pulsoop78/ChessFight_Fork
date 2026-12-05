@@ -15,7 +15,7 @@ namespace ChessFight.RagdollLab
         [SerializeField, Min(.1f)] float fadeSeconds = 2;
         readonly List<AudioSource> sources = new List<AudioSource>();
         readonly List<Action> unbind = new List<Action>();
-        GiantChessCourse course; RoyalLibraryPortal portal; CourseModule module;
+        GiantChessTrial course; RoyalLibraryPortal portal; CourseModule module;
         AudioSource ambience, thinking;
         AudioClip placement, portalClip;
         bool paused;
@@ -38,7 +38,7 @@ namespace ChessFight.RagdollLab
         }
         void Start()
         {
-            course=GetComponent<GiantChessCourse>();portal=GetComponent<RoyalLibraryPortal>();module=GetComponent<CourseModule>();
+            course=GetComponent<GiantChessTrial>();portal=GetComponent<RoyalLibraryPortal>();module=GetComponent<CourseModule>();
             if(course==null || portal==null || portal.Entrance==null || module==null || module.Exit==null){enabled=false;return;}
             foreach(var stamp in GetComponentsInChildren<CommandStampPress>())
                 Bind(h=>stamp.Impacted+=h,h=>stamp.Impacted-=h,stamp.transform,"Stamp");

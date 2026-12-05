@@ -12,7 +12,8 @@ namespace ChessFight.RagdollLab
         void Start()
         {
             var course=GetComponentInParent<GiantChessCourse>();
-            if(course!=null && course.CurrentGame!=null)Refresh(course.CurrentGame);
+            var game=course!=null ? course.CurrentGame : GetComponentInParent<GiantChessTrial>()?.CurrentGame;
+            if(game!=null)Refresh(game);
         }
         Material Mat(Color color) => LitMaterials.NewLit(color);
         public void Refresh(GiantChessGame game)

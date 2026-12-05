@@ -2,26 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using ChessFight.Game;
-<<<<<<< HEAD
-using ChessFight.Network;
-=======
 using ChessFight.Gameplay;
 using ChessFight.Network;
 using ChessFight.ProtectKing;
->>>>>>> upstream/main
 using UnityEngine;
 
 namespace ChessFight.RagdollLab
 {
-<<<<<<< HEAD
-    // StateDrivenMover: offline authored chess replay; not a network-authoritative course.
-    public sealed class GiantChessCourse : MonoBehaviour
-    {
-        public event Action<Vector3> PieceLanded;
-        public RagdollPawn AudioPawn => players.Count > selected ? players[selected] : null;
-        public bool AudioPaused => menu || !Application.isFocused;
-        public float AudioBoardLength => tileSize * 8;
-=======
     // The giant chess room (pr/2): two giant grandmasters replay a candidates' game on an 8 x 8 board of 10 m squares; the
     // square a piece lands on throws pawns off, then the squares it attacks light up and strike.
     //
@@ -40,7 +27,6 @@ namespace ChessFight.RagdollLab
     // StateDrivenMover: the offline scene's clock pauses with its menu; in a round it is the shared clock (see above).
     public sealed class GiantChessCourse : MonoBehaviour
     {
->>>>>>> upstream/main
         public RagdollPawn pawnPrefab;
         public RagdollTuning tuning;
         [SerializeField, Min(10)] float tileSize = 18;
@@ -48,23 +34,16 @@ namespace ChessFight.RagdollLab
         [SerializeField, Min(1)] float moveSeconds = 3;
         [SerializeField, Min(1)] float warningSeconds = 5;
         [SerializeField, Min(.5f)] float restSeconds = 2;
-<<<<<<< HEAD
-        [SerializeField, Min(.25f), Tooltip("Minimum real-time warning before a piece starts moving.")] float previewSeconds = 1.5f;
-=======
->>>>>>> upstream/main
         [SerializeField, Min(1)] float knockbackSpeed = 24;
         [SerializeField, Min(0)] float upwardSpeed = 9;
         [SerializeField] bool botsEnabled = true;
         [SerializeField] GameObject boardPreview;
         [SerializeField, Min(2)] float chessSpawnDepth = 10;
-<<<<<<< HEAD
-=======
         [SerializeField, Min(1), Tooltip("Real seconds between a game's last move and the next game's first (the board is set up again).")]
         float endSeconds = 7;
         [SerializeField, Min(.5f), Tooltip("Real seconds the squares the new game's pieces will stand on warn before they appear.")]
         float setupWarningSeconds = 3;
         const float StrikeSeconds = .5f;   // replay seconds the shock wave lasts
->>>>>>> upstream/main
         readonly List<Material> materials = new List<Material>();
         readonly List<RagdollPawn> players = new List<RagdollPawn>();
         readonly GameObject[] pieces = new GameObject[64], warnings = new GameObject[64];
@@ -74,33 +53,16 @@ namespace ChessFight.RagdollLab
         readonly float[] nextShove = new float[12];
         readonly Transform[] hands = new Transform[2], arms = new Transform[2];
         readonly Vector3[] shoulders = new Vector3[2];
-<<<<<<< HEAD
-=======
         readonly GiantGrandmaster[] giants = new GiantGrandmaster[2];
         // The move in hand: carried = the giant holds the piece; thrown = released mid-move toward a square out of reach.
         bool carryFrom, carryTo, released;
         Vector3 releasePoint;
->>>>>>> upstream/main
         Material white, black, gold, red;
         LabCamera cameraRig;
         GiantChessApproach approach;
         string[][] score;
         GiantChessGames library;
         public GiantChessGame CurrentGame { get; private set; }
-<<<<<<< HEAD
-        int selected, ply, phase;
-        float elapsed;
-        ulong attack;
-        bool running, menu = true, initialized;
-        sealed class AnimatedStep
-        {
-            public ChessReplayStep rule;
-            public GameObject piece, rook;
-        }
-        readonly List<AnimatedStep> batch = new List<AnimatedStep>();
-        readonly Transform[] moveArrows = new Transform[2];
-        bool previewReady;
-=======
         // phase = GiantChessReplay's (Rest, Move, Warn, Strike, End); elapsed = replay seconds into it.
         int selected, ply, phase, from, to, rookFrom, rookTo;
         float elapsed;
@@ -123,7 +85,6 @@ namespace ChessFight.RagdollLab
         bool Moving => phase == GiantChessReplay.Move;
         const string Setup = "RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr";
         GameObject moving;
->>>>>>> upstream/main
         Vector3 savedGravity;
         CursorLockMode savedLock;
         bool savedCursor;
@@ -137,15 +98,6 @@ namespace ChessFight.RagdollLab
             int rank = Mathf.FloorToInt(p.x / tileSize + 4), row = Mathf.FloorToInt(p.z / tileSize);
             return rank >= 0 && rank < 8 && row >= 0 && row < 8 ? rank * 8 + 7 - row : -1;
         }
-<<<<<<< HEAD
-        bool Occupied(int s) => pieces[s];
-        void RefreshOccupiedMarks()
-        {
-            for (int s = 0; s < 64; s++) occupiedMarks[s].SetActive(false);
-        }
-        Vector3 Spawn(int i) => approach != null && approach.Available && !approach.Entered(i) ? approach.Spawn(i) : transform.TransformPoint(new Vector3((i / 6 == 0 ? -1 : 1) * tileSize + (i % 3 - 1) * 2.5f, 0, -chessSpawnDepth - i % 2 * 3));
-        Material Mat(Color color) { var m = LitMaterials.NewLit(color); materials.Add(m); return m; }
-=======
         bool Occupied(int s) => pieces[s] && !(Moving && pieces[s] == moving);
         void RefreshOccupiedMarks()
         {
@@ -202,7 +154,6 @@ namespace ChessFight.RagdollLab
             return pivot.gameObject;
         }
         static void Hide(GameObject go) { if (go && go.TryGetComponent<Renderer>(out var r)) r.enabled = false; }
->>>>>>> upstream/main
         GameObject Shape(string name, Vector3 pos, Vector3 size, Material mat, PrimitiveType type = PrimitiveType.Cube, bool solid = true)
         {
             var go = GameObject.CreatePrimitive(type); go.name = name; go.transform.SetParent(transform, false);
@@ -212,35 +163,6 @@ namespace ChessFight.RagdollLab
         }
         void Awake()
         {
-<<<<<<< HEAD
-            cameraRig = FindFirstObjectByType<LabCamera>();
-            approach = GetComponent<GiantChessApproach>();
-            books = GetComponentsInChildren<ChessFight.ProtectKing.ClosingBook>();
-            foreach (var book in books) book.Crushed += BookCrush;
-            if (approach != null) approach.ResetProgress();
-            var data = Resources.Load<TextAsset>("GiantChessGames");
-            if (!pawnPrefab || !tuning || !cameraRig || !data) { Debug.LogError("Giant chess requires pawn, tuning, camera and score.", this); enabled = false; return; }
-            library = JsonUtility.FromJson<GiantChessGames>(data.text);
-            ChooseGame();
-            if (boardPreview != null) boardPreview.SetActive(false);
-            savedGravity = Physics.gravity; savedLock = Cursor.lockState; savedCursor = Cursor.visible; initialized = true;
-            Physics.gravity = Vector3.down * 9.81f * tuning.values.gravityScale;
-            white = Mat(new Color(.88f, .85f, .74f)); black = Mat(new Color(.10f, .13f, .18f)); gold = Mat(new Color(.7f, .46f, .16f));
-            red = Mat(new Color(.9f, .08f, .025f)); red.EnableKeyword("_EMISSION");
-            for (int s = 0; s < 64; s++)
-            {
-                Shape("Board " + (char)('a' + s % 8) + (s / 8 + 1), SquareLocal(s) - Vector3.up * .4f,
-                    new Vector3(tileSize, .8f, tileSize), (s % 8 + s / 8) % 2 == 0 ? white : black);
-                warnings[s] = Shape("Attack warning", SquareLocal(s) + Vector3.up * .025f, new Vector3(tileSize - .3f, .04f, tileSize - .3f), red, solid: false);
-                warnings[s].SetActive(false);
-                var mark = new GameObject("Occupied square border"); mark.transform.SetParent(transform, false);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var edge = Shape("Blocked square edge", SquareLocal(s) + new Vector3(side * (tileSize * .5f - .2f), .09f, 0), new Vector3(.35f, .12f, tileSize), gold, solid: false);
-                    edge.transform.SetParent(mark.transform, true);
-                    edge = Shape("Blocked square edge", SquareLocal(s) + new Vector3(0, .09f, side * (tileSize * .5f - .2f)), new Vector3(tileSize, .12f, .35f), gold, solid: false);
-                    edge.transform.SetParent(mark.transform, true);
-=======
             match = GetComponentInParent<RoyalLibraryMatch>();
             approach = GetComponent<GiantChessApproach>();
             books = GetComponentsInChildren<ChessFight.ProtectKing.ClosingBook>();
@@ -290,19 +212,10 @@ namespace ChessFight.RagdollLab
                         edge = Shape("Blocked square edge", SquareLocal(s) + new Vector3(0, .09f, side * (tileSize * .5f - .2f)), new Vector3(tileSize, .12f, .35f), gold, solid: false);
                         edge.transform.SetParent(mark.transform, true);
                     }
->>>>>>> upstream/main
                 }
                 occupiedMarks[s] = mark;
             }
             float entryDepth = approach != null && approach.Available ? 8 : 20;
-<<<<<<< HEAD
-            Shape("Entry platform", new Vector3(0, -.4f, -entryDepth * .5f), new Vector3(tileSize * 8, .8f, entryDepth), gold);
-            Shape("Exit platform", new Vector3(0, -.4f, tileSize * 8 + 10), new Vector3(tileSize * 8, .8f, 20), gold);
-            Shape("Finish stripe", new Vector3(0, .03f, tileSize * 8 + 3), new Vector3(tileSize * 8, .04f, 1), white, solid: false);
-            for (int side = -1; side <= 1; side += 2)
-                Shape("Exit arch pillar", new Vector3(side * 12, 5, tileSize * 8 + 12), new Vector3(2, 10, 2), black);
-            Shape("Exit arch header", new Vector3(0, 10, tileSize * 8 + 12), new Vector3(26, 2, 2), gold);
-=======
             var entry = Shape("Entry platform", new Vector3(0, -.4f, -entryDepth * .5f), new Vector3(tileSize * 8, .8f, entryDepth), gold);
             if (Model(entryDepth < 12 ? "RlChessDeck8" : "RlChessDeck20", transform, Vector3.zero, new Vector3(k, 1, entryDepth < 12 ? entryDepth / 8 : entryDepth / 20))) Hide(entry);
             var exit = Shape("Exit platform", new Vector3(0, -.4f, tileSize * 8 + 10), new Vector3(tileSize * 8, .8f, 20), gold);
@@ -314,7 +227,6 @@ namespace ChessFight.RagdollLab
                 archParts.Add(Shape("Exit arch pillar", new Vector3(side * 12, 5, tileSize * 8 + 12), new Vector3(2, 10, 2), black));
             archParts.Add(Shape("Exit arch header", new Vector3(0, 10, tileSize * 8 + 12), new Vector3(26, 2, 2), gold));
             if (Model("RlChessArch", transform, new Vector3(0, 0, tileSize * 8 + 12), Vector3.one)) foreach (var part in archParts) Hide(part);
->>>>>>> upstream/main
             var sign = new GameObject("Exit sign"); sign.transform.SetParent(transform, false);
             sign.transform.localPosition = new Vector3(0, 10, tileSize * 8 + 10.9f);
             var label = sign.AddComponent<TextMesh>(); label.text = "다음 구간 · EXIT"; label.fontSize = 48; label.characterSize = .18f;
@@ -323,20 +235,12 @@ namespace ChessFight.RagdollLab
             for (int side = 0; side < 2; side++) BuildGiant(side);
             var warRoom = GetComponent<GiantChessWarRoom>();
             if (warRoom != null && warRoom.enabled) warRoom.Build(tileSize);
-<<<<<<< HEAD
-            ResetBoard();
-        }
-        void Start()
-        {
-            if (!initialized) return;
-=======
             ResetBoard(false);
             cycle = 0; loadedSeed = seed;
         }
         void Start()
         {
             if (!initialized || InRound) return;
->>>>>>> upstream/main
             for (int i = 0; i < 12; i++)
             {
                 var pawn = Instantiate(pawnPrefab, Spawn(i) + Vector3.up * 2, Quaternion.identity, transform);
@@ -348,8 +252,6 @@ namespace ChessFight.RagdollLab
         }
         void BuildGiant(int side)
         {
-<<<<<<< HEAD
-=======
             // The Blender-built, rigged grandmasters (R687 R6): side 0 sits at -x and plays white (the cream giant B),
             // side 1 at +x plays black (the charcoal giant A). Seat top 3 m up, 24 m off the board's edge.
             var cloth = Resources.Load<Material>("RoyalLibrary/Materials/RL_CreamCloth");
@@ -367,7 +269,6 @@ namespace ChessFight.RagdollLab
                 if (giants[side] != null) return;
             }
             // Fallback when the model is missing: the primitive stand-in with a stretching arm.
->>>>>>> upstream/main
             float x = (side == 0 ? -1 : 1) * (tileSize * 4 + 22), z = tileSize * 4;
             var suit = side == 0 ? black : white;
             Shape("GM seated torso", new Vector3(x, 16, z), new Vector3(18, 26, 22), suit, PrimitiveType.Capsule, false);
@@ -379,22 +280,6 @@ namespace ChessFight.RagdollLab
             arms[side] = Shape("GM reaching arm", shoulder, Vector3.one, suit, solid: false).transform;
             hands[side] = Shape("GM moving hand", shoulder, new Vector3(7, 3, 7), white, PrimitiveType.Sphere, false).transform;
         }
-<<<<<<< HEAD
-        void ChooseGame()
-        {
-            CurrentGame=library.Pick();
-            score=new string[CurrentGame.rows.Length][];
-            for(int i=0;i<score.Length;i++)score[i]=CurrentGame.rows[i].Split(',');
-            foreach(var panel in GetComponentsInChildren<WarRoomScoreLabel>())panel.Refresh(CurrentGame);
-        }
-        void ResetBoard()
-        {
-            for (int s = 0; s < 64; s++) { if (pieces[s]) Destroy(pieces[s]); pieces[s] = null; warnings[s].SetActive(false); }
-            string setup = "RNBQKBNRPPPPPPPP................................pppppppprnbqkbnr";
-            for (int s = 0; s < 64; s++) if (setup[s] != '.') pieces[s] = BuildPiece(setup[s], s);
-            foreach(var arrow in moveArrows) if(arrow!=null) arrow.gameObject.SetActive(false); batch.Clear();previewReady=false;
-            ply = phase = 0; elapsed = 0; attack = 0; running = false;
-=======
         Material Tinted(Material source, Color tint)
         {
             var m = new Material(source); m.name = source.name + " tinted"; materials.Add(m);
@@ -515,7 +400,6 @@ namespace ChessFight.RagdollLab
             for (int s = 0; s < 64; s++) if (Setup[s] != '.') { pieces[s] = BuildPiece(Setup[s], s); setup |= 1UL << s; }
             ply = 0; phase = GiantChessReplay.Rest; elapsed = 0; attack = 0; moving = null;
             if (live) Evacuate(setup);
->>>>>>> upstream/main
             RefreshOccupiedMarks();
         }
         GameObject BuildPiece(char code, int square)
@@ -523,14 +407,6 @@ namespace ChessFight.RagdollLab
             bool light = char.IsUpper(code); char kind = char.ToUpperInvariant(code);
             string name = kind == 'P' ? "Pawn" : kind == 'R' ? "Rook" : kind == 'N' ? "Knight" : kind == 'B' ? "Bishop" : "Queen";
             var root = new GameObject(kind == 'K' ? "King" : name); root.transform.SetParent(transform, false); root.transform.position = Square(square);
-<<<<<<< HEAD
-            var prefab = Resources.Load<GameObject>("ChessTimerPieces/" + name);
-            float height = 15;
-            if (prefab)
-            {
-                var model = Instantiate(prefab, root.transform, false); // Preserve the importer axis correction.
-                foreach (var solid in model.GetComponentsInChildren<Collider>()) solid.enabled = false;
-=======
             // R6: the D6 ivory / ebony pieces with brass bands (the black king's cross in brass, as on the sheet)
             var ivory = Library("ivory") ?? white; var ebony = Library("ebony") ?? black;
             var piece = Model("RlChess" + (kind == 'K' ? "King" : name), root.transform, Vector3.zero, Vector3.one * ModelScale, 0,
@@ -546,7 +422,6 @@ namespace ChessFight.RagdollLab
             else if (prefab)
             {
                 var model = Instantiate(prefab, root.transform, false); // Preserve the importer axis correction.
->>>>>>> upstream/main
                 var renderers = model.GetComponentsInChildren<Renderer>();
                 Bounds bounds = renderers[0].bounds;
                 foreach (var r in renderers)
@@ -565,20 +440,12 @@ namespace ChessFight.RagdollLab
                 var fallback = Shape(name, SquareLocal(square) + Vector3.up * 7.5f, new Vector3(7, 15, 7), light ? white : black);
                 fallback.transform.SetParent(root.transform, true);
             }
-<<<<<<< HEAD
-            if (kind == 'K')
-=======
             if (kind == 'K' && !piece)
->>>>>>> upstream/main
             {
                 var cross = Shape("King cross vertical", SquareLocal(square) + Vector3.up * (height + 2), new Vector3(1, 5, 1), gold, solid: false); cross.transform.SetParent(root.transform, true);
                 cross = Shape("King cross horizontal", SquareLocal(square) + Vector3.up * (height + 2.5f), new Vector3(4, 1, 1), gold, solid: false); cross.transform.SetParent(root.transform, true);
             }
-<<<<<<< HEAD
-            var collider = root.AddComponent<BoxCollider>(); collider.size = new Vector3(tileSize, Mathf.Max(32, height), tileSize); collider.center = Vector3.up * collider.size.y * .5f; collider.enabled = false;
-=======
             var collider = root.AddComponent<BoxCollider>(); collider.size = new Vector3(tileSize, Mathf.Max(32, height), tileSize); collider.center = Vector3.up * collider.size.y * .5f;
->>>>>>> upstream/main
             root.transform.rotation = transform.rotation * Quaternion.Euler(0, light ? -90 : 90, 0);
             return root;
         }
@@ -629,84 +496,6 @@ namespace ChessFight.RagdollLab
         void Select(int i) { selected = i % players.Count; cameraRig.soloTarget = players[selected]; cameraRig.distance = 12; cameraRig.maxDistance = 45; }
         void CursorState() { Cursor.visible = menu; Cursor.lockState = menu ? CursorLockMode.None : CursorLockMode.Locked; }
         void OnApplicationFocus(bool focus) { if (initialized && !focus) { menu = true; CursorState(); } }
-<<<<<<< HEAD
-        void PreviewMove()
-        {
-            batch.Clear();attack=0;
-            for(int i=0;i<2 && ply+i<score.Length;i++)
-            {
-                var rule=new ChessReplayStep(score[ply+i]);
-                batch.Add(new AnimatedStep {rule=rule,piece=pieces[rule.From],rook=rule.RookFrom>=0?pieces[rule.RookFrom]:null});
-                attack|=rule.Attack | (1UL<<rule.To);
-                if(rule.RookTo>=0) attack|=1UL<<rule.RookTo;
-                if(moveArrows[i]==null)
-                {
-                    var arrow=new GameObject("Next moving piece arrow "+i).transform;arrow.SetParent(transform,false);moveArrows[i]=arrow;
-                    foreach(var entry in new[]{new Vector3(0,3,0),new Vector3(-1,1,0),new Vector3(1,1,0)})
-                    {
-                        var part=Shape("Arrow segment",Vector3.zero,new Vector3(.8f,3,.8f),gold,solid:false);
-                        part.transform.SetParent(arrow,false);part.transform.localPosition=entry;
-                        part.transform.localRotation=Quaternion.Euler(0,0,entry.x<0?45:entry.x>0?-45:0);
-                    }
-                }
-                moveArrows[i].gameObject.SetActive(true);
-            }
-            for(int s=0;s<64;s++) warnings[s].SetActive((attack&(1UL<<s))!=0);
-            previewReady=true;UpdateMoveArrow();
-        }
-        void UpdateMoveArrow()
-        {
-            for(int i=0;i<batch.Count;i++)
-            {
-                var piece=batch[i].piece;if(piece==null) continue;
-                float top=piece.transform.position.y+15;
-                foreach(var renderer in piece.GetComponentsInChildren<Renderer>()) top=Mathf.Max(top,renderer.bounds.max.y);
-                moveArrows[i].position=new Vector3(piece.transform.position.x,top+3,piece.transform.position.z);
-            }
-        }
-        void BeginMove()
-        {
-            if(batch.Count==0) {running=false;return;}
-            phase=1;elapsed=0;
-        }
-        void Land()
-        {
-            // The two trajectories land together; resolve the saved legal moves in their original order.
-            foreach(var step in batch)
-            {
-                var rule=step.rule;
-                step.piece.transform.position=Square(rule.To);
-                PieceLanded?.Invoke(step.piece.transform.position);
-                if(step.rook!=null) { step.rook.transform.position=Square(rule.RookTo); PieceLanded?.Invoke(step.rook.transform.position); }
-                rule.Apply(pieces,BuildPiece,p=>{if(p!=null)Destroy(p);});
-            }
-            for(int i=0;i<players.Count;i++)
-            {
-                if(bookRecovery[i]>0) continue;
-                foreach(var step in batch)
-                    if(OnSquare(players[i],step.rule.To) || (step.rule.RookTo>=0 && OnSquare(players[i],step.rule.RookTo)))
-                    {players[i].TakeHit(-transform.forward*knockbackSpeed+Vector3.up*upwardSpeed,1,0,true);break;}
-            }
-            foreach(var arrow in moveArrows) if(arrow!=null) arrow.gameObject.SetActive(false);
-            phase=2;elapsed=0;
-        }
-        bool OnSquare(RagdollPawn pawn, int s)
-        {
-            var p = transform.InverseTransformPoint(pawn.Hips.position); var c = SquareLocal(s);
-            return Mathf.Abs(p.x - c.x) < tileSize * .5f && Mathf.Abs(p.z - c.z) < tileSize * .5f && p.y > -2 && p.y < 25;
-        }
-        bool Dangerous(Vector3 p)
-        {
-            int s = BoardSquare(p);
-            return s >= 0 && ((attack & (1UL << s)) != 0);
-        }
-        void Update()
-        {
-            if (players.Count == 0) return;
-            if (Application.isFocused)
-            {
-                if (Input.GetKeyDown(KeyCode.Return)) { running = ply < score.Length; menu = false; if (approach != null) approach.BeginTiming(); CursorState(); }
-=======
         // The replay seconds now (negative: the chess has not started).
         double ReplayNow() => InRound ? (match.ChessStarted ? (ObstacleClock.Now - match.ChessStart) * Speed : -1) : localReplay;
 
@@ -926,20 +715,12 @@ namespace ChessFight.RagdollLab
             if (Application.isFocused)
             {
                 if (Input.GetKeyDown(KeyCode.Return)) { running = true; menu = false; if (approach != null) approach.BeginTiming(); CursorState(); }
->>>>>>> upstream/main
                 if (Input.GetKeyDown(KeyCode.Escape)) { menu = !menu; CursorState(); }
                 if (Input.GetKeyDown(KeyCode.Tab)) Select((selected + 1) % 12);
                 if (Input.GetKeyDown(KeyCode.B)) botsEnabled = !botsEnabled;
                 if (Input.GetKeyDown(KeyCode.R)) Place(selected);
                 if (Input.GetKeyDown(KeyCode.F3))
                 {
-<<<<<<< HEAD
-                    ChooseGame(); ResetBoard(); ResetPlayers();
-                    foreach (var book in books) book.ResetCycle();
-                    foreach (var keyboard in GetComponentsInChildren<ChessFight.ProtectKing.TypewriterStairs>()) keyboard.NewRound();
-                }
-                if (Input.GetKeyDown(KeyCode.N) && running && (approach == null || !approach.Available || approach.ChessStarted)) elapsed = 1000; // Advance one phase, never skip a chess move.
-=======
                     // A new random series from its first game, everyone back to the start.
                     seed = UnityEngine.Random.Range(1, int.MaxValue); localReplay = 0; cycle = -1; running = false;
                     Advance(0); ResetPlayers();
@@ -952,54 +733,13 @@ namespace ChessFight.RagdollLab
                     var here = new GiantChessReplay.Spot { Cycle = cycle, Ply = ply, Phase = phase };
                     localReplay = GiantChessReplay.PhaseStart(here, seed, GameCount, Plies, Timing) + Timing.Length(phase) + .001;
                 }
->>>>>>> upstream/main
             }
             bool active = running && !menu && Application.isFocused;
             foreach (var book in books) book.Simulating = !menu && Application.isFocused;
             if (approach != null) approach.AdvanceTimer(!menu && Application.isFocused ? Time.deltaTime : 0);
-<<<<<<< HEAD
-            if (active && (approach == null || !approach.Available || approach.ChessStarted))
-            {
-                if(phase==0 && !previewReady) PreviewMove();
-                UpdateMoveArrow();
-                elapsed += Time.deltaTime * (phase==0 ? 1 : Mathf.Clamp(replaySpeed, .25f, 16f));
-                if (phase == 0 && elapsed >= Mathf.Max(previewSeconds,restSeconds/Mathf.Clamp(replaySpeed,.25f,16f))) BeginMove();
-                else if (phase == 1)
-                {
-                    float t = Mathf.Clamp01(elapsed / moveSeconds);
-                    foreach(var step in batch)
-                    {
-                        step.piece.transform.position=Vector3.Lerp(Square(step.rule.From),Square(step.rule.To),t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*22);
-                        if(step.rook!=null) step.rook.transform.position=Vector3.Lerp(Square(step.rule.RookFrom),Square(step.rule.RookTo),t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*12);
-                    }
-                    UpdateMoveArrow();
-                    if (t >= 1) Land();
-                }
-                else if (phase == 2 && elapsed >= warningSeconds)
-                {
-                    for (int i = 0; i < players.Count; i++) if (Dangerous(players[i].Hips.position)) players[i].TakeHit(-transform.forward * knockbackSpeed + Vector3.up * upwardSpeed, 1.2f, 0, true);
-                    phase = 3; elapsed = 0;
-                }
-                else if (phase == 3 && elapsed >= .5f)
-                {
-                    foreach (var w in warnings) w.SetActive(false); attack = 0; ply+=batch.Count; batch.Clear();phase = 0; elapsed = 0; previewReady=false;
-                    if (ply == score.Length) running = false;
-                }
-            }
-            red.SetColor("_EmissionColor", Color.red * (phase == 3 ? 4 : .4f + Mathf.PingPong(Time.time * 2, 1)));
-            for (int side = 0; side < 2; side++)
-            {
-                Vector3 target=shoulders[side]+Vector3.up*3;
-                for(int i=0;i<batch.Count;i++) if(phase==1 && (ply+i)%2==side && batch[i].piece!=null)
-                    target=batch[i].piece.transform.position+Vector3.up*19;
-                hands[side].position = target; arms[side].position = (shoulders[side] + target) * .5f;
-                arms[side].rotation = Quaternion.LookRotation(target - shoulders[side]); arms[side].localScale = new Vector3(5, 5, Vector3.Distance(target, shoulders[side]));
-            }
-=======
             if (Playing) localReplay += Time.deltaTime * Speed;
             Advance(localReplay);
             Visuals((active ? Time.deltaTime : 0) * Speed, !menu && Application.isFocused ? Time.deltaTime : 0);
->>>>>>> upstream/main
             for (int i = 0; i < players.Count; i++)
             {
                 var pawn = players[i]; pawn.SetInput(default);
@@ -1043,12 +783,9 @@ namespace ChessFight.RagdollLab
                 var future = p + d * 4;
                 var localFuture = transform.InverseTransformPoint(future);
                 if (Mathf.Abs(localFuture.x) > tileSize * 4 - 2 || localFuture.z < -17) continue;
-<<<<<<< HEAD
-=======
                 int square = BoardSquare(future);
                 bool blocked = square >= 0 && Occupied(square);
                 if (blocked) continue;
->>>>>>> upstream/main
                 float value = Vector3.Dot(d, transform.forward) * 2 - (Dangerous(future) ? 8 : 0) + Vector3.Dot(d, botGoals[i]) * .2f;
                 if (value > bestScore) { bestScore = value; best = d; }
             }
@@ -1060,32 +797,20 @@ namespace ChessFight.RagdollLab
         }
         void OnGUI()
         {
-<<<<<<< HEAD
-            if (!initialized) return;
-=======
             if (!initialized || InRound) return;
->>>>>>> upstream/main
             if (hud == null) hud = new GUIStyle(GUI.skin.label) { fontSize = 18, font = RuntimePanels.KoreanFont, wordWrap = true };
             int a = 0, b = 0; for (int i = 0; i < 12; i++) if (finished[i]) { if (i < 6) a++; else b++; }
             bool inOffices = approach != null && approach.Available && !approach.Entered(selected);
             GUI.Box(new Rect(12, 12, 720, inOffices ? 250 : 195), "");
-<<<<<<< HEAD
-            string move = ply < score.Length ? $"{ply / 2 + 1}. 백 {score[ply][5]} / 흑 {(ply+1<score.Length?score[ply+1][5]:"—")}" : "기보 종료 · " + CurrentGame.result;
-=======
             string move = ply < score.Length ? $"{ply / 2 + 1}. {(ply % 2 == 0 ? "백" : "흑")} {score[ply][5]}" : "기보 종료 · " + CurrentGame.result + " · 곧 다음 대국";
->>>>>>> upstream/main
             int officeSeconds = approach != null ? Mathf.FloorToInt(approach.Elapsed(selected)) : 0;
             string stage = approach != null && approach.Available && !approach.Entered(selected)
                 ? $"왕의 서재 · 체크포인트 {approach.Checkpoint(selected)}/{approach.CheckpointCount} · {officeSeconds / 60}:{officeSeconds % 60:00} / 전체 목표 2~3분"
                 : $"왕의 체스 탁자 · 거인 체스 · 서재 기록 {officeSeconds / 60}:{officeSeconds % 60:00}";
             string state = approach != null && approach.Available && !approach.ChessStarted
                 ? "체스판 입구 도착 대기"
-<<<<<<< HEAD
-                : phase == 1 ? "기물 착지 예고" : phase == 2 ? "빨간 칸 공격 예고" : phase == 3 ? "충격파!" : "다음 수 준비";
-=======
                 : phase == GiantChessReplay.Move ? "기물 착지 예고" : phase == GiantChessReplay.Warn ? "빨간 칸 공격 예고"
                 : phase == GiantChessReplay.Strike ? "충격파!" : phase == GiantChessReplay.End ? "대국 끝 · 빨간 칸에 다음 대국 기물이 놓임" : "다음 수 준비";
->>>>>>> upstream/main
             GUI.Label(new Rect(24, 20, 690, 175), $"{CurrentGame.Title}\n{stage} · {move}\n{state} · 백팀 도착 {a}/6 / 흑팀 {b}/6\nEnter 시작 · WASD 이동 · 마우스 좌 밀치기 / 우 잡기 · Space 점프\nTab 캐릭터 · B 봇 · R 현재 구간 복귀 · F3 전체 초기화 · N 다음 연출 단계 · Esc 기보 일시정지", hud);
             if (inOffices) GUI.Label(new Rect(24, 202, 690, 50),
                 "왕의 서재: 책이 열렸을 때 전진 · 타자기: 힌트 1~5를 기억하고 각 단의 글자 선택\n책이 덮히면 납작해진 뒤 직전 지점 부활 · 액자: 후반 기보 예고", hud);
@@ -1095,11 +820,7 @@ namespace ChessFight.RagdollLab
             if (books != null) foreach (var book in books) if (book != null) book.Crushed -= BookCrush;
             for (int i=0;i<players.Count;i++) if (flattened[i] != null) Destroy(flattened[i]);
             if (!initialized) return;
-<<<<<<< HEAD
-            Physics.gravity = savedGravity; Cursor.lockState = savedLock; Cursor.visible = savedCursor;
-=======
             if (!InRound) { Physics.gravity = savedGravity; Cursor.lockState = savedLock; Cursor.visible = savedCursor; }
->>>>>>> upstream/main
             foreach (var m in materials) if (m) Destroy(m);
         }
     }

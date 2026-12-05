@@ -11,7 +11,7 @@ namespace ChessFight.PawnRush
     //
     // The object's position is the hinge. The leaf runs `width` from it along local +x (or -x with extendsLeft) and
     // swings to local +z, away from the players waiting behind it.
-    public sealed partial class TimedGate : Obstacle
+    public sealed partial class TimedGate : KinematicObstacle
     {
         [SerializeField] float width = 3f;
         [SerializeField] float height = 5.4f;

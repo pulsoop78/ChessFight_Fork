@@ -7,7 +7,7 @@ from test_obstacle_assets import blocks, fields
 from test_royal_palace_courses import number, vector, transform
 
 ROOT=Path(__file__).resolve().parents[2]
-PREFAB=ROOT/'Assets/Prefabs/Obstacles/WarRoomComplete.prefab'
+PREFAB=ROOT/'Assets/Prefabs/Obstacles/WarRoomTrial.prefab'
 
 def segment_hits(a,b,lo,hi):
     near,far=0.,1.
@@ -54,7 +54,7 @@ class CompleteWarRoom(unittest.TestCase):
         guid=re.search(r'guid: (\w+)',Path(str(PREFAB)+'.meta').read_text())[1]
         self.assertEqual(scene.count('PrefabInstance:\n'),1)
         self.assertIn('guid: '+guid,scene)
-        self.assertEqual(len(self.scripts_of('GiantChessCourse')),1)
+        self.assertEqual(len(self.scripts_of('GiantChessTrial')),1)
         self.assertEqual(len(self.scripts_of('GiantChessApproach')),1)
         roots=[b for b in self.data.values() if b.startswith('--- !u!4 ') and fields(b)['m_Father']=='{fileID: 0}']
         self.assertEqual(len(roots),1)
@@ -77,7 +77,7 @@ class CompleteWarRoom(unittest.TestCase):
         self.assertGreaterEqual(vector(volume['m_Size'])[1],12)
         self.assertGreaterEqual(float(f['holdOpenSeconds']),1)
     def test_entry_spawns_and_board_preview_are_not_blocked_by_saved_walls(self):
-        _,game,_=self.scripts_of('GiantChessCourse')[0]
+        _,game,_=self.scripts_of('GiantChessTrial')[0]
         self.assertEqual(float(game['tileSize']),14);self.assertEqual(float(game['replaySpeed']),5)
         self.assertEqual(float(game['knockbackSpeed']),12)
         depth=float(game['chessSpawnDepth'])

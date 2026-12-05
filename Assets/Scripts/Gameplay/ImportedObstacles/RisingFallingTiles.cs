@@ -4,7 +4,7 @@ using UnityEngine.Serialization;
 namespace ChessFight.ProtectKing
 {
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class RisingFallingTiles : ObstacleMotion
+    public sealed class RisingFallingTiles : RoyalLibraryMotion
     {
         [SerializeField] Vector3 axis = Vector3.right;
         [SerializeField, Tooltip("Offset in cycles.")] float phase;

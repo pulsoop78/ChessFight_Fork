@@ -7,7 +7,7 @@ import re, math
 import bpy
 from mathutils import Matrix,Quaternion,Vector
 ROOT=Path(__file__).resolve().parents[2]
-text=(ROOT/'Assets/Prefabs/Obstacles/WarRoomComplete.prefab').read_text()
+text=(ROOT/'Assets/Prefabs/Obstacles/WarRoomTrial.prefab').read_text()
 blocks={int(m[1]):s for s in re.split(r'(?=^--- !u!)',text,flags=re.M) if (m:=re.match(r'--- !u!\d+ &(\d+)',s))}
 def ref(s,key):return int(re.search(r'^  '+key+r': \{fileID: (\d+)',s,re.M)[1])
 def vec(s,key):return tuple(float(v) for v in re.findall(r'[xyzw]: ([\d.eE+-]+)',re.search(r'^  '+key+r': (.*)',s,re.M)[1]))

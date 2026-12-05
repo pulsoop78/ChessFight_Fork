@@ -185,7 +185,7 @@ namespace ChessFight.PawnRush
 
     // The base of the rampart's movers: built at their reference pose in the section frame, unturned; `Local` gives the
     // pose at a time as an offset and a turn from there.
-    public abstract class RampartMover : Obstacle, IRampartPreview
+    public abstract class RampartMover : KinematicObstacle, IRampartPreview
     {
         protected abstract void Local(double time, out Vector3 offset, out Quaternion turn);
 

@@ -13,7 +13,7 @@ namespace ChessFight.PawnRush
     // 1. A waiter of the parade: walks up the waiters' lane at a steady pace, out of the kitchen and in at the pantry door,
     //    and is back at the kitchen door the moment he is through it (a cut, not a walk back: JumpsBetween). His tray and
     //    the plate stack on it are the things to ride and climb.
-    public sealed class BanquetWaiter : Obstacle
+    public sealed class BanquetWaiter : KinematicObstacle
     {
         [SerializeField] float lane = 49f, speed = 2.2f, offset;
 
@@ -55,7 +55,7 @@ namespace ChessFight.PawnRush
     //    The first grey box's cloche lifted with pawns on its rim, and the stop threw them up (the user: "슈퍼점프") and over
     //    the course; inside the shut cloche nobody can be thrown, and nothing is stood on but the platter. Two parts on one
     //    clock: the platter (the floor that rises) and the cloche (the platter's height plus its own lift).
-    public sealed class ClocheLift : Obstacle
+    public sealed class ClocheLift : KinematicObstacle
     {
         public enum Part { Platter, Cloche }
 
@@ -197,7 +197,7 @@ namespace ChessFight.PawnRush
         }
     }
 
-    public sealed class WaltzCouple : Obstacle
+    public sealed class WaltzCouple : KinematicObstacle
     {
         [SerializeField] int couple;
 
@@ -221,7 +221,7 @@ namespace ChessFight.PawnRush
     // 5. A pleat of the stage curtain: it hangs in its place in the shut curtain and is drawn along the rail when the
     //    curtain opens (eased), held open, and drawn back. The south half's leading pleat goes 23.5 m, over the orchestra
     //    pit to above the dessert buffet: whoever hangs on it high enough to clear the double basses is carried there.
-    public sealed class CurtainPleat : Obstacle
+    public sealed class CurtainPleat : KinematicObstacle
     {
         [SerializeField] float travel, shut = 6f, opening = 5f, open = 2f, closing = 2f, delay;
 

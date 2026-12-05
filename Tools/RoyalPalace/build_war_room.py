@@ -53,11 +53,7 @@ class LegacyBuilder:
     def box(self,p,name,pos,size,color='Slate',solid=True,rot=(0,0,0,1),shape='Cube'):
         return self.c.cube(p,name,pos,size,color,solid,rot,shape)
     def wall(self,p,name,pos,size,occluder=False):
-<<<<<<< HEAD
         self.box(p,name,pos,size,'RoyalIvory')
-=======
-        self.box(p,name,pos,size,'Slate')
->>>>>>> upstream/main
         if occluder:self.report['occluder_boxes'].append({'name':name,'center':pos,'size':size})
     def map(self,p,pos,side=False,flipped=False):
         g=self.group('Framed campaign map',p,pos,kit.yaw((90 if side else 0)+(180 if flipped else 0)))
@@ -332,11 +328,7 @@ class LegacyBuilder:
         for side in (-1,1):
             x=86*side
             self.box(g,'Commander chair seat',(x,1,64),(22,4,26),'Wood',False)
-<<<<<<< HEAD
             self.box(g,'Commander chair back',(x+side*11,18,64),(4,34,28),'RoyalIvory',False)
-=======
-            self.box(g,'Commander chair back',(x+side*11,18,64),(4,34,28),'Purple',False)
->>>>>>> upstream/main
             self.box(g,'Chair crown',(x+side*8.8,28,64),(.5,7,7),'Gold',False)
             for z in (51,77):self.box(g,'Chair arm rest',(x,8,z),(22,2,3),'Wood',False)
             for z in (-10,138):
@@ -388,13 +380,9 @@ class LegacyBuilder:
         self.offices();self.obstacles();self.approval_archive();self.square_route();self.headquarters();self.vestibule()
         self.c.context(self.root)
         self.d.script(self.root,'PhysicsProfile',kit.fields(physicsRate=120,solverIterations=24))
-        self.d.script(self.root,'GiantChessCourse',kit.fields(
+        self.d.script(self.root,'GiantChessTrial',kit.fields(
             pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',
-<<<<<<< HEAD
             tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',tileSize=14,replaySpeed=5,
-=======
-            tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',tileSize=16,replaySpeed=5,
->>>>>>> upstream/main
             moveSeconds=3,warningSeconds=5,restSeconds=2,knockbackSpeed=12,upwardSpeed=9,botsEnabled=1,boardPreview=kit.ref(self.preview['go']),chessSpawnDepth=4))
         self.d.script(self.root,'GiantChessApproach',kit.fields(course=kit.ref(self.source_module[0]),chessEntry=kit.ref(self.chessEntry['tr']))+
             '  transitionRoute:\n'+''.join('  - '+kit.ref(p['tr'])+'\n' for p in self.transitions))
@@ -438,7 +426,6 @@ class Builder(LegacyBuilder):
         self.box(self.root,name,(0,top-.6,(a+b)/2),(width,1.2,b-a),'Wood',solid)
         self.box(self.root,name+' brass edge',(0,top-1.25,(a+b)/2),(width+.15,.15,b-a+.15),'Gold',False)
         for side in (-1,1):
-<<<<<<< HEAD
             self.box(self.root,name+' apron '+str(side),(side*(width/2-.4),top-2,(a+b)/2),(.5,2,b-a-1),'RoyalIvory',False)
             for z in (a+1.2,b-1.2):
                 self.box(self.root,name+' carved leg '+str(side)+' '+str(z),(side*(width/2-1.2),-11,z),(1.8,20,1.8),'RoyalIvory',False)
@@ -450,23 +437,10 @@ class Builder(LegacyBuilder):
         deck=self.d.box(g,size=(18,1.85,16.4),center=(0,-.275,8))
         self.box(g,'Walkable book pages',(0,-.6,8),(width,1.2,length),'Ivory')
         self.box(g,'Fixed leather cover',(0,-1.35,8),(width+.4,.3,length+.4),'BookForest')
-=======
-            self.box(self.root,name+' apron '+str(side),(side*(width/2-.4),top-2,(a+b)/2),(.5,2,b-a-1),'Wood',False)
-            for z in (a+1.2,b-1.2):
-                self.box(self.root,name+' carved leg '+str(side)+' '+str(z),(side*(width/2-1.2),-11,z),(1.8,20,1.8),'Wood',False)
-                self.box(self.root,name+' leg ferrule '+str(side)+' '+str(z),(side*(width/2-1.2),-20.5,z),(2,1,2),'Gold',False)
-    def book(self,z,phase):
-        self.table('Royal folio desk '+str(z),z,z+16,18,True,-.85)
-        g=self.group('Closing royal folio '+str(z),pos=(0,0,z))
-        width=18;length=16
-        self.box(g,'Walkable book pages',(0,-.25,8),(width,.5,length),'Ivory')
-        self.box(g,'Fixed leather cover',(0,-.65,8),(width+.4,.3,length+.4),'Purple')
->>>>>>> upstream/main
         self.box(g,'Gilded book spine',(-width/2,-.1,8),(.5,.8,length+.6),'Gold',False,shape='Cylinder')
         for line in range(7):
             self.box(g,'Printed folio line '+str(line),(0,.015,2+line*1.8),(12,.02,.07),'Slate',False)
         hinge=self.group('Horizontal closing cover',g,(-width/2,.35,8))
-<<<<<<< HEAD
         self.box(hinge,'Moving leather cover',(-width/2,0,0),(width,.6,length+.4),'BookForest',False)
         self.box(hinge,'Moving ivory page',(-width/2,.34,0),(width-.3,.04,length),'Ivory',False)
         self.box(hinge,'Royal cover crest',(-width/2,-.34,0),(4,.04,5),'Gold',False)
@@ -539,27 +513,6 @@ class Builder(LegacyBuilder):
             for row,z in enumerate(range(start,end,16)):
                 for col,x in enumerate(range(-span,span,16)):
                     self.box(self.root,'Royal parquet '+str(span)+' '+str(row)+' '+str(col),(x+min(16,span-x)/2,-22.4,z+min(16,end-z)/2),(min(16,span-x)-.2,.12,min(16,end-z)-.2),'AntiqueBook' if (row+col)%2 else 'Wood',False)
-=======
-        self.box(hinge,'Moving leather cover',(-width/2,0,0),(width,.3,length+.4),'Purple',False)
-        self.box(hinge,'Moving ivory page',(-width/2,.18,0),(width-.3,.04,length),'Ivory',False)
-        self.box(hinge,'Royal cover crest',(-width/2,-.18,0),(4,.04,5),'Gold',False)
-        strip=self.box(g,'Book warning bookmark',(width/2-.4,.025,8),(.4,.04,length),'Gold',False)
-        volume=self.d.box(g,size=(width,4,16),center=(0,1.7,8),trigger=True)
-        recovery=self.group('Previous safe book point',g,(0,0,-6 if z==-100 else -4))
-        self.d.script(g,'ClosingBook',kit.fields(cover=kit.ref(hinge['tr']),recoveryPoint=kit.ref(recovery['tr']),crushVolume=kit.ref(volume),warningStrip=kit.ref(strip['comps'][2]),openSeconds=6,warningSeconds=1,closeSeconds=.65,closedSeconds=2,reopenSeconds=1.3,respawnSeconds=2,phaseSeconds=phase))
-    def library_shelf(self,x,z,side):
-        g=self.group('Royal library bookcase '+str(x)+' '+str(z),pos=(x,-22.5,z),rot=kit.yaw(-90 if side<0 else 90))
-        self.box(g,'Walnut bookcase back',(0,17,1),(14,34,1),'Wood')
-        for xside in (-7,7):self.box(g,'Carved upright',(xside,17,0),(1,34,3),'Wood')
-        for level in range(5):
-            y=level*8
-            self.box(g,'Library shelf '+str(level),(0,y+.4,0),(14,.8,3),'Gold',False)
-            if level==4:continue
-            for i in range(9):
-                height=4.5+(i+level)%3
-                self.box(g,'Leather bound volume '+str(level)+' '+str(i),(-5.7+i*1.4,y+.8+height/2,-.5),(1.15,height,2),'Purple' if (i+level)%2 else 'Teal',False)
-                self.box(g,'Book spine gold title '+str(level)+' '+str(i),(-5.7+i*1.4,y+2,-1.52),(.8,.3,.05),'Gold',False)
->>>>>>> upstream/main
     def houseplant(self,parent,name,pos,size=1):
         import math
         g=self.group(name,parent,pos);g['scale']=(size,size,size)
@@ -586,7 +539,6 @@ class Builder(LegacyBuilder):
         self.d.script(self.root,'RoyalLibraryPortal',kit.fields(threshold=kit.ref(trigger['tr']),veil=kit.ref(veil['go']),revealSeconds=1.6,fovExpansion=16,cameraPullback=7))
     def royal_chess_library(self):
         # Deliberately different wall rhythms: west archives, east reading alcoves and plants.
-<<<<<<< HEAD
         for z in (4,34,64,94,124,154):self.library_shelf(-119,z,-1,width=28)
         for z in (5,34,112,145):self.library_shelf(119,z,1,width=28)
         for x in (-106,-77,-48,-19,19,48,77,106):self.library_shelf(x,166,1,width=22 if abs(x)==19 else 26,height=72,rotation=0)
@@ -594,13 +546,6 @@ class Builder(LegacyBuilder):
         for pos,size in (((104,-22,5),1.8),((107,-22,90),2.3),((-105,-22,142),2),((-104,-22,12),1.6)):
             self.houseplant(self.hq,'Giant chess conservatory plant '+str(pos),pos,size)
         self.box(self.hq,'Reading alcove rug',(105,-21.8,62),(30,.15,36),'BookOxblood',False)
-=======
-        for z in (12,43,105,145):self.library_shelf(-119,z,-1)
-        for z in (28,123):self.library_shelf(119,z,1)
-        for pos,size in (((104,-22,5),1.8),((107,-22,90),2.3),((-105,-22,142),2),((-104,-22,12),1.6)):
-            self.houseplant(self.hq,'Giant chess conservatory plant '+str(pos),pos,size)
-        self.box(self.hq,'Reading alcove rug',(105,-21.8,62),(30,.15,36),'Purple',False)
->>>>>>> upstream/main
         self.box(self.hq,'Reading chaise',(108,-14,65),(12,5,24),'Purple',False)
         self.box(self.hq,'Chaise back',(115,-8,65),(3,14,24),'Wood',False)
         self.box(self.hq,'Reading side table',(99,-10,48),(10,1,8),'Wood',False)
@@ -608,11 +553,6 @@ class Builder(LegacyBuilder):
         for z in (65,88):
             self.box(self.hq,'Tall arched window frame',(122,18,z),(1,28,16),'Gold',False)
             self.box(self.hq,'Moonlit window pane',(121.4,18,z),(.1,26,14),'Teal',False)
-<<<<<<< HEAD
-=======
-        self.box(self.hq,'Royal library rear portrait',(32,22,168),(24,30,.5),'Gold',False)
-        self.box(self.hq,'Portrait velvet',(32,22,167.6),(21,27,.2),'Purple',False)
->>>>>>> upstream/main
     def typewriter(self):
         import math
         g=self.group('Typewriter stairs - printed command',pos=(0,0,-51));ctx=self.c.context(g)
@@ -636,7 +576,6 @@ class Builder(LegacyBuilder):
             height=(row+1)*.32;z=row*2.8+1.4
             columns=5 if row%2==0 else 4
             for col in range(columns):
-<<<<<<< HEAD
                 x=(col-(columns-1)*.5)*2.4
                 self.box(g,'Key stem '+str(row)+'-'+str(col),(x,height*.5-.3,z),(.3,max(.1,height*.5),.3),'Gold',False,shape='Cylinder')
                 key=self.group('Key '+str(row)+'-'+str(col),g,(x,height-.15,z))
@@ -648,19 +587,6 @@ class Builder(LegacyBuilder):
                 visuals.append(face['comps'][2])
                 faces.append(self.group('Key letter',key,(0,.195,0),kit.pitch(90))['tr'])
                 areas.append(self.d.box(key,size=(2.3,.9,2.3),center=(0,.2,0),trigger=True))
-=======
-                x=(col-(columns-1)*.5)*3
-                self.box(g,'Key stem '+str(row)+'-'+str(col),(x,height*.5-.3,z),(.3,max(.1,height*.5),.3),'Gold',False,shape='Cylinder')
-                key=self.group('Key '+str(row)+'-'+str(col),g,(x,height-.15,z))
-                self.d.rigidbody(key,True)
-                keys.append(self.d.script(key,'TypewriterKey',kit.fields(pressDepth=.14,pressSpeed=.8,returnSpeed=1.5,jumpBonus=1.2)))
-                rim=self.box(key,'Round brass key rim',(0,0,0),(2.8,.15,2.8),'Gold',True,shape='Cylinder')
-                self.box(key,'Black key bezel',(0,.145,0),(2.64,.018,2.64),'EnamelBlack',False,shape='Cylinder')
-                face=self.box(key,'Ivory letter disk',(0,.165,0),(2.42,.012,2.42),'Ivory',False,shape='Cylinder')
-                visuals.append(face['comps'][2])
-                faces.append(self.group('Key letter',key,(0,.195,0),kit.pitch(90))['tr'])
-                areas.append(self.d.box(key,size=(2.8,.9,2.8),center=(0,.2,0),trigger=True))
->>>>>>> upstream/main
         # The keyboard rises into the machine, through a high clear opening under its type basket.
         for i in range(17):
             angle=(i-8)*5
@@ -684,11 +610,7 @@ class Builder(LegacyBuilder):
         angle=math.atan2(1.6,6)
         self.box(g,'Typewriter interior descent',(0,.8-.08*math.cos(angle),21),
             (16,.16,math.sqrt(36+1.6**2)),'EnamelBlack',rot=kit.pitch(math.degrees(angle)))
-<<<<<<< HEAD
         for i,z in enumerate((-132,-112,-80,-58,-53)):
-=======
-        for i,z in enumerate((-138,-112,-80,-58,-53)):
->>>>>>> upstream/main
             x=-8 if i%2==0 else 8
             plaque=self.group('Memory clue '+str(i+1),g,(x,3.8,z+51))
             self.box(plaque,'Brass clue frame',(0,0,0),(3.2,3.2,.3),'Gold',False)
@@ -705,7 +627,6 @@ class Builder(LegacyBuilder):
         for sq in range(64):
             self.box(g,'Square '+str(sq),(sq%8-3.5,4+sq//8-3.5,-.3),(.98,.98,.08),'White' if (sq%8+sq//8)%2 else 'Slate',False)
         self.d.script(g,'WarRoomScoreLabel',kit.fields(previewFraction=fraction))
-<<<<<<< HEAD
     def fit_chess_room(self):
         ratio=14/16
         for obj in self.d.all:
@@ -723,17 +644,11 @@ class Builder(LegacyBuilder):
             elif parent is self.root and (z>=0 or (z>=-10 and abs(x)>38)):
                 obj['pos']=(x*ratio,y,z*ratio if z>=0 else z)
                 sx,sy,sz=obj['scale'];obj['scale']=(sx*ratio,sy,sz*ratio)
-=======
->>>>>>> upstream/main
     def save(self):
         for x in (-160,160):self.wall(self.root,'Square perimeter side '+str(x),(x,20,10),(2,60,320))
         for x in (-83,83):self.wall(self.root,'Square perimeter entrance '+str(x),(x,20,-150),(154,60,2))
         self.wall(self.root,'Entrance header',(0,20,-150),(12,20,2))
-<<<<<<< HEAD
         self.box(self.root,'Operations ceiling',(0,30,-80),(320,1,140),'RoyalIvory')
-=======
-        self.box(self.root,'Operations ceiling',(0,30,-80),(320,1,140),'Slate')
->>>>>>> upstream/main
         # An open room with discrete tables, not a walled corridor. Gaps stay open for jumps/maps.
         self.box(self.root,'Distant operations room floor',(0,-23,-80),(318,1,138),'Slate',False)
         self.table('Approach floor -146',-146,-129,18)
@@ -741,11 +656,7 @@ class Builder(LegacyBuilder):
         self.table('Approach floor -60',-60,-51,18)
         self.table('Approach floor -27',-27,-8,16)
         self.table('Typewriter furniture base',-51,-27,25,True,-.8)
-<<<<<<< HEAD
         self.press(-122,-4.5,9,0);self.press(-122,4.5,9,2.675)
-=======
-        self.press(-122,-3,6,0);self.press(-122,3,6,2.675)
->>>>>>> upstream/main
         self.book(-100,0);self.book(-76,3)
         self.table('Fixed seal island',-84,-76,18)
         self.box(self.root,'Royal seal rest island',(0,.025,-80),(5,.05,5),'Gold',False,shape='Cylinder')
@@ -762,21 +673,13 @@ class Builder(LegacyBuilder):
         # Broad library walls leave the table route open, with framed score previews hung between shelves.
         for side in (-1,1):
             self.wall(self.root,'Royal library gallery wall '+str(side),(side*38,4,-80),(1.5,54,140))
-<<<<<<< HEAD
             for z in ((-137,-109,-81,-53,-25) if side<0 else (-136,-107,-78,-49,-22)):self.library_shelf(side*35,z,side,width=24)
         for pos,ply,rotation in (((-32,4,-121),0,-90),((32,4,-121),.25,90),((-32,4,-45),.55,-90),((32,4,-45),.9,90)):
-=======
-            for z in ((-140,-102,-64,-24) if side<0 else (-135,-88,-20)):self.library_shelf(side*35,z,side)
-        for pos,ply,rotation in (((-37,4,-121),0,-90),((37,4,-121),.25,90),((-37,4,-45),.55,-90),((37,4,-45),.9,90)):
->>>>>>> upstream/main
             self.exhibit(pos,ply,rotation)
         for pos,size in (((28,-22.5,-112),1.5),((29,-22.5,-53),1.8),((-28,-22.5,-35),1.2)):
             self.houseplant(self.root,'Library gallery houseplant '+str(pos),pos,size)
         self.portal()
-<<<<<<< HEAD
         self.palace_architecture()
-=======
->>>>>>> upstream/main
         entry=self.group('Entry - travel forward',pos=(0,0,-142))
         cps=[self.group('Checkpoint '+str(i),pos=(0,0,z)) for i,z in enumerate((-106,-80,-30),1)]
         end=self.group('Approach exit',pos=(0,0,-4));self.chessEntry=end
@@ -784,16 +687,11 @@ class Builder(LegacyBuilder):
         def arr(name,objs):return '  '+name+':\n'+''.join('  - '+kit.ref(o['tr'])+'\n' for o in objs)
         module=self.d.script(self.root,'CourseModule',kit.fields(courseId='"3-1-HQ"',displayName='"왕의 서재와 거대 체스판"',entry=kit.ref(entry['tr']),exit=kit.ref(self.exit['tr']),minigameSlot=kit.ref(self.hq['tr']),targetSeconds=150,laneWidth=18)+arr('checkpoints',cps)+arr('route',route)+'  placementBounds:\n    m_Center: {x: 0, y: 20, z: 10}\n    m_Extent: {x: 162, y: 50, z: 162}\n')
         self.c.context(self.root);self.d.script(self.root,'PhysicsProfile',kit.fields(physicsRate=120,solverIterations=24))
-<<<<<<< HEAD
-        self.d.script(self.root,'GiantChessCourse',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',tileSize=14,replaySpeed=5,moveSeconds=3,warningSeconds=5,restSeconds=2,knockbackSpeed=12,upwardSpeed=9,botsEnabled=1,boardPreview=kit.ref(self.preview['go']),chessSpawnDepth=4))
+        self.d.script(self.root,'GiantChessTrial',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',tileSize=14,replaySpeed=5,moveSeconds=3,warningSeconds=5,restSeconds=2,knockbackSpeed=12,upwardSpeed=9,botsEnabled=1,boardPreview=kit.ref(self.preview['go']),chessSpawnDepth=4))
         self.d.script(self.root,'GiantChessApproach',kit.fields(course=kit.ref(module),chessEntry=kit.ref(end['tr']))+'  transitionRoute: []\n')
         kit.SCRIPT["RoyalLibraryAudio"]=kit.guid("Assets/Scripts/RagdollLab/RoyalLibraryAudio.cs")
         self.d.script(self.root,"RoyalLibraryAudio",kit.fields(effectsVolume=.8,ambienceVolume=.45,thinkingVolume=.5,fadeSeconds=2))
         self.fit_chess_room()
-=======
-        self.d.script(self.root,'GiantChessCourse',kit.fields(pawnPrefab='{fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}',tuning='{fileID: 11400000, guid: f387368cafccca042ac935642cf094be, type: 2}',tileSize=16,replaySpeed=5,moveSeconds=3,warningSeconds=5,restSeconds=2,knockbackSpeed=12,upwardSpeed=9,botsEnabled=1,boardPreview=kit.ref(self.preview['go']),chessSpawnDepth=4))
-        self.d.script(self.root,'GiantChessApproach',kit.fields(course=kit.ref(module),chessEntry=kit.ref(end['tr']))+'  transitionRoute: []\n')
->>>>>>> upstream/main
         text,ids=stabilize(clean(self.d.render(scene=False)));self.serialized_root=ids[self.root['tr']]
         self.report.update(root=ids[self.root['go']],root_transform=self.serialized_root,local_id_scheme='hierarchy-type-sha256-v2',target_seconds=[120,180],preview_fractions=[0,.25,.55,.9])
         return text

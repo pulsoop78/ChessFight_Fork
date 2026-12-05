@@ -89,7 +89,7 @@ namespace ChessFight.PawnRush
     //
     // The numbers are kept under what throws a pawn: the rim (1.2 m out) never moves faster than 0.7 m/s nor at more
     // than 5 m/s2, under gravity, so feet stay on the plate (the cloche's first lift threw pawns: "슈퍼점프").
-    public sealed class BanquetPlate : Obstacle
+    public sealed class BanquetPlate : KinematicObstacle
     {
         public const float PullTip = 5.5f, LayTip = 3.5f, Turn = 18f, Hop = .04f, Radius = GrandBanquetHallBuilder.PlateR;
 

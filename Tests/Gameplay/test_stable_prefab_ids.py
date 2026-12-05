@@ -31,11 +31,15 @@ class StablePrefabIds(unittest.TestCase):
         for p in (ROOT/'Assets').rglob('*.prefab'):
             guid=re.search(r'^guid: (\w+)',Path(str(p)+'.meta').read_text(),re.M)[1]
             sources[guid]=types(p.read_text())
+        models={re.search(r'^guid: (\w+)',p.read_text(),re.M)[1]
+                for p in (ROOT/'Assets').rglob('*.fbx.meta')}
         count=0
         for p in list((ROOT/'Assets').rglob('*.unity'))+list((ROOT/'Assets').rglob('*.prefab')):
             for m in re.finditer(r'^--- !u!(\d+) &\d+[^\n]*\n(.*?)(?=^--- !u!|\Z)',p.read_text(),re.M|re.S):
                 ref=re.search(r'm_CorrespondingSourceObject: \{fileID: (\d+), guid: (\w+)',m[2])
                 if ref:
+                    if ref[2] in models:
+                        continue  # Unity assigns file IDs during model import.
                     self.assertIn(ref[2],sources,str(p));count+=1
                     self.assertEqual(sources[ref[2]].get(int(ref[1])),m[1],(str(p),ref[1]))
         self.assertGreater(count,100)

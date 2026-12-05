@@ -1,6 +1,6 @@
 # 왕실 서재 효과음 · 2026-11-23
 
-대상은 `Assets/Prefabs/Obstacles/WarRoomComplete.prefab`과 생성용 `Assets/Resources/RoyalPalace/WarRoomComplete.prefab`이다. 기존 씬/크기/타이밍 수치는 유지하고 루트에 `RoyalLibraryAudio`만 추가했다. 첨부 원본은 사용자 요청대로 별도 사본으로 보관하지 않으며, 아래9개 MP3는 앞/뒤 무음과 음량·끝단 클릭을 정리한 실제 사용 파일이다.
+대상은 `Assets/Prefabs/Obstacles/WarRoomTrial.prefab`과 생성용 `Assets/Resources/RoyalPalace/WarRoomComplete.prefab`이다. 기존 씬/크기/타이밍 수치는 유지하고 루트에 `RoyalLibraryAudio`만 추가했다. 첨부 원본은 사용자 요청대로 별도 사본으로 보관하지 않으며, 아래9개 MP3는 앞/뒤 무음과 음량·끝단 클릭을 정리한 실제 사용 파일이다.
 
 | 첨부 이름 | Resources/RoyalLibraryAudio | 재생 시점 |
 |---|---|---|

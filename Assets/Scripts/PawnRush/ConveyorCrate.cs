@@ -13,7 +13,7 @@ namespace ChessFight.PawnRush
     // Solid and never climbed. Its front face running into a pawn on the belt shoves it off the belt - mostly out to the
     // side, at one speed (YardImpact) - and knocks it down; the pawn is let through the load until clear, so nobody is
     // ever carried along into the hatch or squeezed against the stall.
-    public sealed class ConveyorCrate : Obstacle
+    public sealed class ConveyorCrate : KinematicObstacle
     {
         [SerializeField] CargoConveyor conveyor;
         [Tooltip("Metres round the loop at clock 0")]

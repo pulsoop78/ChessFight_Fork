@@ -10,7 +10,7 @@ namespace ChessFight.PawnRush
     // to its outer radius, never climbed, its leading side knocking whoever it comes at (YardImpact: the side moving at
     // the pawn, along the sweep, at a speed that grows with the load's speed there). Riders are carried as on any
     // obstacle (IMovingSurface: a pawn that lands on the load's top rides it).
-    public sealed class SlewJib : Obstacle
+    public sealed class SlewJib : KinematicObstacle
     {
         [SerializeField] SlewCrane crane;
         bool built;

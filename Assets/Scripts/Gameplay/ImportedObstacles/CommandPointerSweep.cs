@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ChessFight.ProtectKing
 {
     // Opposing pointers open a gap, then sweep it shut on the shared obstacle clock.
-    public sealed class CommandPointerSweep : ObstacleMotion
+    public sealed class CommandPointerSweep : RoyalLibraryMotion
     {
         [SerializeField, Range(0, 85)] float swingAngle = 55;
         [SerializeField, Min(1)] float period = 6;

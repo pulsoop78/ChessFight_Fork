@@ -628,7 +628,7 @@ namespace ChessFight.PawnRush.Editor
             foreach (var cp in sectionRoot.GetComponentsInChildren<CourseCheckpoint>(true)) checkpoints[cp.Number] = cp;
             dieBox = Named(content, "RV press die box");
             doorDisc = Named(content, "RV door disc body");
-            var movers = sectionRoot.GetComponentsInChildren<Obstacle>(true);
+            var movers = sectionRoot.GetComponentsInChildren<KinematicObstacle>(true);
             Log("Section " + section.Id + " (" + section.DisplayName + ") at the origin as slot " + (Slot + 1) + ": " + content.Length + " colliders, "
                 + movers.Length + " moving parts (" + string.Join(", ", movers.GroupBy(o => o.GetType().Name).Select(g => g.Count() + " " + g.Key)) + "), "
                 + pads.Count + " launch pad(s), " + sectionRoot.GetComponentsInChildren<KillVolume>(true).Length + " kill volume(s), checkpoints "
@@ -2094,7 +2094,7 @@ namespace ChessFight.PawnRush.Editor
 
         static float ObstacleZ(Component source)
         {
-            var mover = source.GetComponentInParent<Obstacle>();
+            var mover = source.GetComponentInParent<KinematicObstacle>();
             return Local((mover != null ? mover.transform : source.transform).position).z;
         }
 

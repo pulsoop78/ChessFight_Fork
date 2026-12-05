@@ -127,7 +127,7 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4772796244797902844, guid: a451db9b99c54cdabcaed1350655cb97, type: 3}
+    - target: {fileID: 4078744403854219431, guid: 69e12071c5198c3ec979a7f8ddfe90de, type: 3}
       propertyPath: tileSize
       value: 10
       objectReference: {fileID: 0}
@@ -135,7 +135,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: a451db9b99c54cdabcaed1350655cb97, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 69e12071c5198c3ec979a7f8ddfe90de, type: 3}
 --- !u!1 &439410731
 GameObject:
   m_ObjectHideFlags: 0

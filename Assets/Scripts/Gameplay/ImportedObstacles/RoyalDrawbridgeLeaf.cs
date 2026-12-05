@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ChessFight.ProtectKing
 {
     // Timed upward-opening variant; the existing weight-driven FoldingBridge is unchanged.
-    public sealed class RoyalDrawbridgeLeaf : ObstacleMotion
+    public sealed class RoyalDrawbridgeLeaf : RoyalLibraryMotion
     {
         [SerializeField, Range(0, 85)] float openAngle = 65;
         [SerializeField, Min(.1f)] float closedSeconds = 5;

@@ -43,7 +43,7 @@ namespace ChessFight.Gameplay {
  public static class ObstacleClock { public static bool Shared; }
 }
 namespace ChessFight.ProtectKing {
- public abstract class ObstacleMotion:ChessFight.Gameplay.Obstacle {protected Vector3 Origin;protected Quaternion RestRotation;protected abstract Pose Evaluate(double t);protected void FixedUpdate(){} }
+ public abstract class RoyalLibraryMotion:ChessFight.Gameplay.Obstacle {protected Vector3 Origin;protected Quaternion RestRotation;protected abstract Pose Evaluate(double t);protected void FixedUpdate(){} }
  public class ObstacleContext { public bool Running=true,Authority=true; }
  public class ImportedObstacleActor {public bool CanReceiveObstacle=true;public static ImportedObstacleActor Find(Collider c)=>null;public void AddObstacleImpulse(Vector3 v){} }
 }

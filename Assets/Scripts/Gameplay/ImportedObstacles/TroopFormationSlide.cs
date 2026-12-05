@@ -4,7 +4,7 @@ namespace ChessFight.ProtectKing
 {
     // Tactical markers slide as one formation, preserving the authored passage between them.
     // Position is evaluated from the shared clock so adjacent rows can keep a fixed phase offset.
-    public sealed class TroopFormationSlide : ObstacleMotion
+    public sealed class TroopFormationSlide : RoyalLibraryMotion
     {
         [SerializeField, Min(0), Tooltip("Maximum displacement from the authored centre, in metres.")]
         float travelDistance = 3;

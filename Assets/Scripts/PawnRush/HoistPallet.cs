@@ -17,7 +17,7 @@ namespace ChessFight.PawnRush
     // the post) is lifted out on top of it once it rests (YardImpact.liftOut): on board, never inside the plate.
     //
     // This object is the plate's top in the middle, where it is when down.
-    public sealed class HoistPallet : Obstacle
+    public sealed class HoistPallet : KinematicObstacle
     {
         [SerializeField] PalletHoist hoist;
         [SerializeField] int index;

@@ -10,7 +10,7 @@ namespace ChessFight.PawnRush
     //
     // One cycle of `period` seconds, from where it was placed (inside the wall, at its low height):
     //   out (outTime) -> wait low (waitLow) -> up `rise` (riseTime, eased) -> wait high (waitHigh) -> in (outTime) -> down inside
-    public sealed class RatchetStep : Obstacle
+    public sealed class RatchetStep : KinematicObstacle
     {
         [SerializeField] Vector3 outward = new Vector3(0f, 0f, -.9f);
         [SerializeField] float rise = 2.5f;

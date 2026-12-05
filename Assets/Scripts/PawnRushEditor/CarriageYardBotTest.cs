@@ -931,7 +931,7 @@ namespace ChessFight.PawnRush.Editor
         static string Kind(Component source)
         {
             if (source is SlamChest) return "giant chest wave";
-            var obstacle = source != null ? source.GetComponentInParent<Obstacle>() : null;
+            var obstacle = source != null ? source.GetComponentInParent<KinematicObstacle>() : null;
             switch (obstacle)
             {
                 case SlamChest _: return "giant chest (under it)";

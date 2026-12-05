@@ -96,7 +96,7 @@ namespace ChessFight.Gameplay
             foreach (var b in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {
                 var t = b.GetType();
-                if (t.Name == "GiantChessCourse" && b.enabled)
+                if ((t.Name == "GiantChessCourse" || t.Name == "GiantChessTrial") && b.enabled)
                 {
                     var list = t.GetField("players", Any)?.GetValue(b) as System.Collections.IList;
                     var sel = t.GetField("selected", Any)?.GetValue(b);

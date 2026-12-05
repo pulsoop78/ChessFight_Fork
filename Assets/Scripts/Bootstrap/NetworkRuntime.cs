@@ -31,13 +31,10 @@ namespace ChessFight.Game
         public SteamMotion Motion { get; private set; }
         // Voice chat (Docs/Architecture/UI.md "음성 채팅", R131): Steam's microphone and the speakers.
         public SteamVoice Voice { get; private set; }
-<<<<<<< HEAD
-=======
         // R862: one-to-one chat with a Steam friend (Docs/Architecture/UI.md "친구 1:1 대화"), as Steam friend messages;
         // the lobby's friends card opens it (LobbyBootstrap, FriendChatWindow), a match's chat box shows what arrives.
         public SteamFriendChat FriendChat { get; private set; }
         bool friendChatFailed;
->>>>>>> upstream/main
         public IMoveInputSource Controls { get; private set; }
 
         // The active scene says whether local input may move the pawn: false while
@@ -111,20 +108,13 @@ namespace ChessFight.Game
             Controls = MoveInputSources.Create();
             Controls.Enable();
             // Development and release builds never meet: the build tag differs,
-<<<<<<< HEAD
-            // and only development builds may take bots into public matches.
-            Session = new SteamSession(BuildTag, Debug.isDebugBuild);
-=======
             // and only development builds may take bots into public matches - or, while TestRulesInEveryBuild
             // is on (R540), every build.
             Session = new SteamSession(BuildTag, TestRules);
->>>>>>> upstream/main
             // The name chosen on the name screen (R84), shown and published by the session.
             Session.LocalName = PlayerProfile.Name;
             // R502: the host writes the shared start ("go") on the same clock every PC starts by.
             Session.SharedClock = clock.Now;
-<<<<<<< HEAD
-=======
             // R533 (user 11-10, rule 3: "빌드용, 에디터는 미적용"): desertions are counted and matchmaking stopped in builds
             // only; the list is kept between runs, one for each Steam account on this PC.
             // R538: the started match this player may come back to, kept between runs (a crash, a closed game).
@@ -137,7 +127,6 @@ namespace ChessFight.Game
             Session.SaveLeaves = text => { PlayerPrefs.SetString(LeavesKey, text); PlayerPrefs.Save(); };
             // R674, settings → 소셜 → 파티 초대 받기: 모두 / Steam 친구만 / 받지 않기.
             Session.TakesInviteFrom = from => GameSettings.InvitesFrom == 0 || (GameSettings.InvitesFrom == 1 && Session.IsFriend(from));
->>>>>>> upstream/main
             PlayerProfile.Changed += OnNameChanged;
             Session.Initialize();
             if (Session.Online) Motion = new SteamMotion(Session);
@@ -152,8 +141,6 @@ namespace ChessFight.Game
             HostFitnessProbe.Start();
             // The settings window's top bar shows who is playing (R77).
             SettingsWindow.Identity = () => Session.Online ? Session.Name(Session.Self) : null;
-<<<<<<< HEAD
-=======
             // R842: the settings window's "튜토리얼 다시 하기" - from the lobby, alone and not matching.
             SettingsWindow.TutorialReplay = () =>
             {
@@ -164,7 +151,6 @@ namespace ChessFight.Game
                 SceneTransition.ToTutorial(new Vector2(.5f, .5f));
                 return true;
             };
->>>>>>> upstream/main
             loader = new MatchLoader(this, clock.Now);
             // A chat that fails to build must not take the session down with it.
             // On an object of its own: a UI document on this object would make the
@@ -200,8 +186,6 @@ namespace ChessFight.Game
             Attach(SceneManager.GetActiveScene());
         }
 
-<<<<<<< HEAD
-=======
         string LeavesKey => "ChessFight.Leaves." + (Session != null ? Session.Self : 0);
         string RejoinKey => "ChessFight.Rejoin." + (Session != null ? Session.Self : 0);
 
@@ -210,7 +194,6 @@ namespace ChessFight.Game
         GameMenu MatchMenu(GameObject host) => GameMenu.Use(host, () => Session.LeaveByChoice(), true);
         public static GameMenu UseMatchMenu(GameObject host) => Instance != null ? Instance.MatchMenu(host) : null;
 
->>>>>>> upstream/main
         void OnNameChanged()
         {
             if (Session != null) Session.LocalName = PlayerProfile.Name;
@@ -244,11 +227,7 @@ namespace ChessFight.Game
             // instead of its offline playtest.
             if (inMatchScene && scene.name == matchScene && !customSimulation) Host(scene).AddComponent<MatchSceneView>();
             // A match scene without a menu of its own: Esc is the in-game menu, and leaving it leaves the match.
-<<<<<<< HEAD
-            if (inMatchScene && scene.name == matchScene && escapeLeaves) GameMenu.Use(Host(scene), () => Session.Cancel(), true);
-=======
             if (inMatchScene && scene.name == matchScene && escapeLeaves) MatchMenu(Host(scene));
->>>>>>> upstream/main
         }
 
         // The scene's GameSceneConfig object when it has one, so the controller
@@ -272,14 +251,11 @@ namespace ChessFight.Game
 
         void Update()
         {
-<<<<<<< HEAD
-=======
             if (Session.Self != recordsOwner)
             {
                 recordsOwner = Session.Self;
                 MatchRecords.Owner = recordsOwner.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
->>>>>>> upstream/main
             // What the host election reads: this machine's best score so far (the probe
             // sits again while the player waits in the lobby, R294), and every frame's
             // time (a slow host hands the match on).
@@ -287,25 +263,17 @@ namespace ChessFight.Game
             if (fitness > Session.LocalFitness)
             {
                 Session.LocalFitness = fitness;
-<<<<<<< HEAD
-                Debug.Log($"[ChessFight] 이 PC 성능 점수: {fitness} (벤치마크 {HostFitnessProbe.BenchMs:0.0}ms · 코어 {SystemInfo.processorCount} · 메모리 {SystemInfo.systemMemorySize}MB{(Application.isEditor ? " · 에디터" : "")})");
-=======
                 // R533: the graphics card's time and what it leaves of the score (HostFitness.GpuFactor).
                 double gpu = HostFitnessProbe.GpuMs;
                 Debug.Log($"[ChessFight] 이 PC 성능 점수: {fitness} (벤치마크 {HostFitnessProbe.BenchMs:0.0}ms · 코어 {SystemInfo.processorCount} · 메모리 {SystemInfo.systemMemorySize}MB" +
                           (gpu > 0 ? $" · 그래픽 {gpu:0.0}ms ×{HostFitness.GpuFactor(gpu):0.00} {SystemInfo.graphicsDeviceName}" : " · 그래픽 측정 없음") +
                           $"{(Application.isEditor ? " · 에디터" : "")})");
->>>>>>> upstream/main
             }
             Session.ReportFrame(Time.unscaledDeltaTime * 1000f);
             Session.Tick();
             // A successful Steam retry needs the movement layer built after the fact.
             if (Motion == null && Session.Online) Motion = new SteamMotion(Session);
             if (Voice == null && Session.Online) StartVoice();
-<<<<<<< HEAD
-            try { UpdateVoice(); }
-            catch (Exception e) { Debug.LogException(e); }
-=======
             if (FriendChat == null && Session.Online && !friendChatFailed)
             {
                 try { FriendChat = new SteamFriendChat(Session); }
@@ -320,7 +288,6 @@ namespace ChessFight.Game
                 leaderboards?.Tick();
             }
             catch (Exception e) { Debug.LogException(e); }
->>>>>>> upstream/main
 
             // Read every frame so an edge-triggered jump is never buffered across
             // the frames where movement is suppressed.
@@ -513,8 +480,6 @@ namespace ChessFight.Game
             VoiceBoard.Running = false;
             SettingsWindow.VoiceLevel = null;
             SettingsWindow.VoiceProblem = null;
-<<<<<<< HEAD
-=======
             GameMenu.OnlineCost = null;
             // The leaderboards' Steam calls go while Steam is still up.
             leaderboards?.Dispose();
@@ -522,7 +487,6 @@ namespace ChessFight.Game
             // R862: stops listening for friend messages while Steam is still up.
             FriendChat?.Dispose();
             FriendChat = null;
->>>>>>> upstream/main
             // Motion must go before the session: it unregisters from SessionChanged.
             Motion?.Dispose();
             Session?.Dispose();

@@ -31,7 +31,7 @@ class MergeIntegrity(unittest.TestCase):
 
     def test_serialized_motion_uses_concrete_script(self):
         abstract = []
-        for name in ('ObstacleMotion', 'ObstacleSurface'):
+        for name in ('RoyalLibraryObstacle', 'ObstacleSurface'):
             meta = ROOT / ('Assets/Scripts/Gameplay/ImportedObstacles/' + name + '.cs.meta')
             abstract.append(re.search(r'guid: (\w+)', meta.read_text())[1])
         for path in (ROOT / 'Assets').rglob('*'):

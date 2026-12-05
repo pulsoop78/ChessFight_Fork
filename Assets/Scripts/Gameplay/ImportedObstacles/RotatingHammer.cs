@@ -3,7 +3,7 @@ using UnityEngine.Serialization;
 
 namespace ChessFight.ProtectKing
 {
-    public sealed class RotatingHammer : ObstacleMotion
+    public sealed class RotatingHammer : RoyalLibraryMotion
     {
         [SerializeField, HideInInspector] Rigidbody movingBody;
         protected override Rigidbody MotionBody => movingBody != null ? movingBody : base.MotionBody;

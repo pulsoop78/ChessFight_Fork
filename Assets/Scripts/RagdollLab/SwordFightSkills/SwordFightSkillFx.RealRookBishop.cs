@@ -31,15 +31,6 @@ namespace ChessFight.RagdollLab
             return new Kit.Strip(kit, pal) { core = LightLine, coreShare = 1f, inkShare = 0f };
         }
 
-<<<<<<< HEAD
-        /// <summary>
-        /// A way along the board while it is aimed and wound up: two faint lines of light at the edges of what it takes and
-        /// a fainter one down its middle, from <c>start</c> to <c>reach</c> along <c>dir</c> from <c>from</c>, brighter as
-        /// <c>k</c> (0..1) comes up. Kept while asked for each frame.
-        /// </summary>
-        void LightLane(SwordFightSkills s, string key, float alpha, Func<(Vector3 from, Vector3 dir, float start, float reach, float half, float k)> shape)
-        {
-=======
         // The lane's look (the queen's F and the rook's F). 11-26, players' feedback through 승규 님: "소드 파이트에서 조준
         // 미리보기가 잘 안보인다 ... 퀸 f 스킬 룩 f 스킬" - until then the edge lines were 3 cm thinning to 1.5 cm at 14% while
         // aiming (38% at the end of the windup), the middle one 2 cm at 7%, cream on the light oak squares. Still lines of
@@ -68,17 +59,12 @@ namespace ChessFight.RagdollLab
         void LightLane(SwordFightSkills s, string key, float alpha, Func<(Vector3 from, Vector3 dir, float start, float reach, float half, float k)> shape)
         {
             if (previewHidden) return;   // R535: not on the other side's screen
->>>>>>> upstream/main
             var owner = s;
             kit.Keep(s, key, () =>
             {
                 var fx = new Kit.Fx();
-<<<<<<< HEAD
-                for (int i = 0; i < 3; i++) fx.strips.Add(LineStrip());
-=======
                 // 0, 1: the edges; 2: the middle; 3: the line across the end; 4: the light over the way.
                 for (int i = 0; i < 5; i++) fx.strips.Add(LineStrip());
->>>>>>> upstream/main
                 var line = new List<Vector3>();
                 fx.step = (x, d) =>
                 {
@@ -86,33 +72,16 @@ namespace ChessFight.RagdollLab
                     var (from, dir, start, reach, half, k) = shape();
                     dir = Kit.FlatDir(dir, Vector3.forward);
                     Vector3 side = Vector3.Cross(Vector3.up, dir);
-<<<<<<< HEAD
-=======
                     if (reach <= start + 0.1f)
                     {
                         foreach (var st in x.strips) st.Hide();
                         return true;
                     }
                     float lit = alpha * (LaneAtRest + (1f - LaneAtRest) * Mathf.Clamp01(k));
->>>>>>> upstream/main
                     for (int i = 0; i < 3; i++)
                     {
                         float off = i == 0 ? -half : i == 1 ? half : 0f;
                         line.Clear();
-<<<<<<< HEAD
-                        if (reach > start + 0.1f)
-                            for (int j = 0; j <= 16; j++)
-                            {
-                                float a = start + (reach - start) * j / 16f;
-                                line.Add(Kit.FloorUnder(from + dir * a + side * off, 1.5f) + Vector3.up * 0.014f);
-                            }
-                        var st = x.strips[i];
-                        if (line.Count < 2) { st.Hide(); continue; }
-                        st.Build(line, j => (i == 2 ? 0.02f : 0.03f) * (1f - 0.5f * j / 16f), kit.Eye, true);
-                        st.opacity = alpha * (i == 2 ? 0.18f : 0.38f) * (0.55f + 0.45f * k);
-                        st.Apply();
-                    }
-=======
                         for (int j = 0; j <= 16; j++)
                         {
                             float a = start + (reach - start) * j / 16f;
@@ -142,7 +111,6 @@ namespace ChessFight.RagdollLab
                     x.strips[4].Build(line, j => half * 2f, kit.Eye, true);
                     x.strips[4].opacity = Mathf.Clamp01(lit * LaneFill);
                     x.strips[4].Apply();
->>>>>>> upstream/main
                     return true;
                 };
                 return fx;
@@ -756,23 +724,16 @@ namespace ChessFight.RagdollLab
         /// its diagonals through it, brighter with someone there to take) and the stakes it calls up as it winds up.</summary>
         void RealBishopMarks(SwordFightSkills s, SwordFightSkillParams S, bool aim, float alpha)
         {
-<<<<<<< HEAD
-=======
             if (previewHidden) return;   // R535: not on the other side's screen
->>>>>>> upstream/main
             var owner = s;
             kit.Keep(s, aim ? "bishop real aim" : "bishop real mark", () =>
             {
                 var fx = new Kit.Fx();
-<<<<<<< HEAD
-                for (int i = 0; i < 3; i++) fx.strips.Add(LineStrip());
-=======
                 // 0: the ring; 1, 2: the X; 3: the ring at the feet of whoever it will take.
                 for (int i = 0; i < 4; i++) fx.strips.Add(LineStrip());
                 var glow = FloorGlow("Bishop aim light");
                 var block = new MaterialPropertyBlock();
                 fx.end = () => { if (glow != null) Destroy(glow); };
->>>>>>> upstream/main
                 var pts = new List<Vector3>();
                 fx.step = (x, d) =>
                 {
@@ -781,9 +742,6 @@ namespace ChessFight.RagdollLab
                     Vector3 c = Kit.FloorUnder(aiming ? owner.AimPoint : owner.Point, 1.5f);
                     Vector3 dir = Kit.FlatDir(aiming ? owner.AimDir : owner.Dir, Vector3.forward);
                     float k = aiming ? 0.3f : Kit.Charge(owner.StageTime, S.bishopWindup);
-<<<<<<< HEAD
-                    float got = owner.PinCandidate != null ? 1.6f : 1f;
-=======
                     // 11-26 (승규 님: "비숍 f 도 상대 조준이 뜰 때 좀 더 잘보이게 해"): with someone there to take, the ring
                     // and the X go red and thick and breathe, a pool of red light lies under them and a red ring at that
                     // one's own feet - as the knight's fork squares say it (ForkFoe). Until then they were the same cream
@@ -794,7 +752,6 @@ namespace ChessFight.RagdollLab
                     float breathe = 0.82f + 0.18f * Mathf.Sin(kit.Clock * 7f);
                     float lit = alpha * (LaneAtRest + (1f - LaneAtRest) * Mathf.Clamp01(k));
                     Color tint = got ? ForkFoe : LightLine;
->>>>>>> upstream/main
                     float r = S.bishopRadius;
                     // The ring.
                     pts.Clear();
@@ -803,14 +760,9 @@ namespace ChessFight.RagdollLab
                         float ang = j / 40f * Mathf.PI * 2f;
                         pts.Add(Kit.FloorUnder(c + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r, 1f) + Vector3.up * 0.014f);
                     }
-<<<<<<< HEAD
-                    x.strips[0].Build(pts, j => 0.028f, kit.Eye, true);
-                    x.strips[0].opacity = alpha * 0.36f * got * (0.55f + 0.45f * k);
-=======
                     TintStrip(x.strips[0], tint);
                     x.strips[0].Build(pts, j => got ? BishopGotWidth : BishopRingWidth, kit.Eye, true);
                     x.strips[0].opacity = got ? alpha * 0.95f * breathe : Mathf.Clamp01(lit * BishopRing);
->>>>>>> upstream/main
                     x.strips[0].Apply();
                     // The X of its diagonals.
                     for (int i = 0; i < 2; i++)
@@ -818,12 +770,6 @@ namespace ChessFight.RagdollLab
                         Vector3 diag = Quaternion.AngleAxis(i == 0 ? 45f : -45f, Vector3.up) * dir;
                         pts.Clear();
                         for (int j = 0; j <= 10; j++) pts.Add(Kit.FloorUnder(c + diag * Mathf.Lerp(-r * 0.8f, r * 0.8f, j / 10f), 1f) + Vector3.up * 0.015f);
-<<<<<<< HEAD
-                        x.strips[1 + i].Build(pts, j => 0.022f * (1f - 0.6f * Mathf.Abs(j / 10f - 0.5f) * 2f), kit.Eye, true);
-                        x.strips[1 + i].opacity = alpha * 0.3f * got * (0.55f + 0.45f * k);
-                        x.strips[1 + i].Apply();
-                    }
-=======
                         float w = got ? BishopGotWidth * 0.8f : BishopRingWidth * 0.8f;
                         TintStrip(x.strips[1 + i], tint);
                         x.strips[1 + i].Build(pts, j => w * (1f - 0.6f * Mathf.Abs(j / 10f - 0.5f) * 2f), kit.Eye, true);
@@ -847,7 +793,6 @@ namespace ChessFight.RagdollLab
                         x.strips[3].Apply();
                     }
                     else x.strips[3].Hide();
->>>>>>> upstream/main
                     return true;
                 };
                 return fx;

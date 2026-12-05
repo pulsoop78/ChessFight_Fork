@@ -11,7 +11,7 @@ namespace ChessFight.PawnRush
     //   wait at the near dock (still) -> cross, rolling -> wait at the far dock (still) -> cross back, rolling back
     // Both where it is and how far it has turned are a pure function of the shared obstacle clock, as every
     // obstacle's pose is. `travel` is from where it was built to the far dock, in its parent's frame.
-    public sealed class RollingPlanet : Obstacle
+    public sealed class RollingPlanet : KinematicObstacle
     {
         [SerializeField] Vector3 travel = new Vector3(0f, 0f, 8f);
         [SerializeField] float radius = 2.2f;

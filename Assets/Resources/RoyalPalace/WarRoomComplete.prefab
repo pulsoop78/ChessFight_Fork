@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5804703416853956702}
   - component: {fileID: 8157765052170952966}
   - component: {fileID: 6400915150783930843}
-  - component: {fileID: 4772796244797902844}
+  - component: {fileID: 4078744403854219431}
   - component: {fileID: 6246545767139187069}
   - component: {fileID: 42286461019265392}
   m_Layer: 0
@@ -588,7 +588,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   physicsRate: 120
   solverIterations: 24
---- !u!114 &4772796244797902844
+--- !u!114 &4078744403854219431
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -597,7 +597,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8104961798903569984}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18e0b0bb71737c1ad271adfc5d919d2a, type: 3}
+  m_Script: {fileID: 11500000, guid: 9df3ac8d6ba722b8cb4bad4a9d6c838c, type: 3}
   m_Name:
   m_EditorClassIdentifier:
   pawnPrefab: {fileID: 7684884123511159585, guid: fe69acb7e49fea745aa289c4d39f3e62, type: 3}
